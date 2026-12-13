@@ -60,7 +60,7 @@ function geoTag(lat, lng, o = {}) {
   const color = o.color || u?.color || 'var(--cyan)';
   const addr = o.addr || geoAddr(lat, lng);
   const dec = o.dec || 4;
-  return `<span class="gtag${o.compact ? ' gt-c' : ''}"><span class="gt-v"><span class="num">${lat.toFixed(dec)} ; ${lng.toFixed(dec)}</span>${addr ? ` <span class="gt-a">(${esc(addr)})</span>` : ''}${o.acc ? ` <span class="gt-acc">±${Math.round(o.acc)} m</span>` : ''}</span><span class="gt-h">${ic('gps')}<span>Géolocalisation</span>${who ? `<i class="gt-dot" style="background:${color};color:${color}"></i><b>${esc(who)}</b>` : ''}</span></span>`;
+  return `<span class="gtag${o.compact ? ' gt-c' : ''}"><span class="gt-v"><span class="num">${lat.toFixed(dec)} ; ${lng.toFixed(dec)}</span>${addr ? ` <span class="gt-a">(${esc(addr)})</span>` : ''}${o.acc ? ` <span class="gt-acc">±${Math.round(o.acc)} m</span>` : ''}</span><span class="gt-h">${ic('gps')}<span>Géolocalisation</span>${who ? `<span class="gt-dot" style="background:${color};color:${color}"></span><b>${esc(who)}</b>` : ''}</span></span>`;
 }
 const mapsUrl = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 const routeUrl = (addr) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}`;

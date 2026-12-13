@@ -459,7 +459,7 @@ const Declare = {
   open() {
     const sh = UI.sheet(`<h3>Déclarer</h3><p class="sub">Que faites-vous en ce moment ?</p>
       <div class="act-grid">${Object.entries(ACT_TYPES).filter(([k]) => k !== 'intervention').map(([k, t]) => `<button class="act" data-t="${k}"><span style="color:${t.c}">${ic(t.ic)}</span>${t.label}</button>`).join('')}
-        <button class="act" data-t="hors" style="border-color:rgba(255,122,26,.4)"><span style="color:var(--accent-2)">${ic('plus')}</span>Intervention hors planning</button></div>
+        <button class="act" data-t="hors" style="border-color:rgba(232,12,132,.4)"><span style="color:var(--accent-2)">${ic('plus')}</span>Intervention hors planning</button></div>
       <div id="dc-form"></div>`);
     sh.addEventListener('click', (e) => {
       const a = e.target.closest('.act'); if (a) { $$('.act', sh).forEach(x => x.classList.toggle('on', x === a)); return a.dataset.t === 'hors' ? Declare.hors(sh) : Declare.form(sh, a.dataset.t); }

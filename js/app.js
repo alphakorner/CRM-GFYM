@@ -54,7 +54,7 @@ const App = {
     const active = nav.findIndex(n => n[3].includes(r.name));
     const pending = admin ? Store.data.interventions.filter(i => i.statut === 'realisee').length : 0;
     app.innerHTML = `<div class="shell ${admin ? 'admin' : 'ouvrier'}">
-      ${admin ? `<aside class="sidebar"><div class="brand" style="margin:4px 8px 26px">${Login.mark()}<div><div class="brand-name" style="font-size:1.3em">GF<b>YM</b></div><div class="brand-sub">Pilotage · Siège</div></div></div>
+      ${admin ? `<aside class="sidebar"><div class="brand" style="margin:6px 8px 24px;flex-direction:column;align-items:flex-start;gap:8px">${BRAND.logo('', '#fff')}<div class="brand-sub">Pilotage · Siège</div></div>
         ${nav.map((n, i) => `<a class="side-link ${i === active ? 'on' : ''}" href="${n[0]}">${ic(n[1])}${n[2]}${n[0] === '#/a/fiches' && pending ? `<span class="badge st-realisee" style="margin-left:auto">${pending}</span>` : ''}</a>`).join('')}
         <div class="side-foot"><div class="who" style="padding:10px">${UI.av(Session.user)}<span>${esc(Session.user.nom)}<br><small style="color:var(--text-3)">Administrateur</small></span></div></div></aside>` : ''}
       <div class="main">${v.top || ''}<div class="view ${sub ? 'no-nav' : ''} ${keep ? '' : (this.dir === 'back' ? 'enter-back' : 'enter')}">${v.html}</div></div>
@@ -114,11 +114,10 @@ const App = {
 
 /* ════════════════ Connexion ════════════════ */
 const Login = {
-  mark() { return `<span class="brand-mark">${ic('helmet')}</span>`; },
   html() {
     const S = App.state; const r = S.loginRole;
     return `<div class="login"><div class="login-box stagger">
-      <div class="brand">${Login.mark()}<div><div class="brand-name">GF<b>YM</b> <span style="font-weight:600;color:var(--text-2);font-size:.6em">Terrain</span></div><div class="brand-sub">Dépannage · Maintenance · Sanitaire · Tous corps d'état — Alsace</div></div></div>
+      <div class="brand" style="flex-direction:column;align-items:flex-start;gap:10px">${BRAND.logo()}<div class="brand-sub"><b style="color:var(--text-2)">Terrain</b> · Dépannage · Maintenance · Sanitaire · Tous corps d'état — Alsace</div></div>
       <div><h1>Bonjour 👋<br>Connectez-vous</h1><p class="lead">Choisissez votre accès puis saisissez vos identifiants.</p></div>
       <div class="role-switch" role="radiogroup" aria-label="Type d'accès">
         <button class="role ${r === 'ouvrier' ? 'on' : ''}" data-act="role" data-r="ouvrier" role="radio" aria-checked="${r === 'ouvrier'}">${ic('helmet')}<b>Ouvrier / Salarié</b><span>Planning, fiches, compte rendu, clôture</span></button>

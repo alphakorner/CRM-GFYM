@@ -9,7 +9,7 @@ const Pdf = {
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
     const W = 210, M = 14, CW = W - M * 2; let y = 0;
     const co = Store.data.company; const { c, st } = Fiche.ctx(iv);
-    const ORANGE = [255, 122, 26], INK = [17, 24, 39], GREY = [100, 110, 125], LINE = [225, 228, 234];
+    const ORANGE = [232, 12, 132], INK = [17, 24, 39], GREY = [100, 110, 125], LINE = [225, 228, 234];
     const txt = (s) => String(s ?? '—').replace(/[—]/g, '-').replace(/[’]/g, "'").replace(/≈/g, '~').replace(/[−]/g, '-');
     const ensure = (h) => { if (y + h > 282) { doc.addPage(); y = 16; } };
     const title = (t) => { ensure(14); y += 4; doc.setFillColor(...ORANGE); doc.rect(M, y - 3.6, 1.6, 5, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...INK); doc.text(txt(t).toUpperCase(), M + 4, y); y += 4; doc.setDrawColor(...LINE); doc.line(M, y, W - M, y); y += 5; };
@@ -27,11 +27,11 @@ const Pdf = {
     const para = (s) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...INK); const l = doc.splitTextToSize(txt(s), CW); l.forEach(line => { ensure(5); doc.text(line, M, y); y += 4.6; }); y += 2; };
 
     // En-tête
-    doc.setFillColor(10, 14, 24); doc.rect(0, 0, W, 34, 'F');
-    doc.setFillColor(...ORANGE); doc.roundedRect(M, 8, 18, 18, 4, 4, 'F');
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(27, 11, 0); doc.text('GF', M + 9, 19.3, { align: 'center' });
-    doc.setTextColor(255, 255, 255); doc.setFontSize(17); doc.text('GFYM', M + 23, 15.5);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(190, 198, 214); doc.text(txt(co.baseline), M + 23, 20.5); doc.text(txt(`${co.ville} · ${co.tel} · ${co.email}`), M + 23, 25);
+    doc.setFillColor(20, 21, 24); doc.rect(0, 0, W, 34, 'F');
+    [[12, 156, 228], [252, 228, 12], [232, 12, 132], [156, 204, 60]].forEach((k, i) => { doc.setFillColor(...k); doc.rect(i * W / 4, 34, W / 4, 1.2, 'F'); });
+    if (Pdf.logoPng) doc.addImage(Pdf.logoPng, 'PNG', M, 6, 42, 16.5);
+    else { doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(255, 255, 255); doc.text('GFYM', M, 15.5); }
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(190, 198, 214); doc.text(txt(`${co.ville} · ${co.tel} · ${co.email}`), M, 28);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...ORANGE); doc.text("COMPTE RENDU D'INTERVENTION", W - M, 14, { align: 'right' });
     doc.setFontSize(15); doc.setTextColor(255, 255, 255); doc.text(iv.numero, W - M, 21.5, { align: 'right' });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(190, 198, 214); doc.text(txt(`${STATUTS[iv.statut].label} · édité le ${D.frhm(new Date())}`), W - M, 26.5, { align: 'right' });
@@ -110,3 +110,11 @@ const Pdf = {
     return doc;
   }
 };
+
+Pdf.warm = () => {
+  const svg = BRAND.logo('', '#ffffff').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="408" ');
+  const img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = 1040; c.height = 408; c.getContext('2d').drawImage(img, 0, 0, 1040, 408); Pdf.logoPng = c.toDataURL('image/png'); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+};
+Pdf.warm();

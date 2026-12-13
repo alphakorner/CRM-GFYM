@@ -60,7 +60,7 @@ const Seed = (() => {
       { id: 'u002', code: '002_KELLER Julien', nom: 'Julien KELLER', prenom: 'Julien', email: 'julien.keller@gfym.fr', pwd: 'gfym2026', role: 'ouvrier', metier: 'Électricien · Multiservices', tel: '06 22 31 48 05', color: '#5ea2ff', vehicule: 'Partner GF-228-EL' },
       { id: 'u003', code: '003_HAMDI Karim', nom: 'Karim HAMDI', prenom: 'Karim', email: 'karim.hamdi@gfym.fr', pwd: 'gfym2026', role: 'ouvrier', metier: 'Carreleur · Rénovation', tel: '07 61 52 19 34', color: '#2fd480', vehicule: 'Trafic GF-905-RN' },
       { id: 'u004', code: '004_SCHMITT Lucas', nom: 'Lucas SCHMITT', prenom: 'Lucas', email: 'lucas.schmitt@gfym.fr', pwd: 'gfym2026', role: 'ouvrier', metier: 'Serrurier · Menuisier', tel: '06 48 70 11 62', color: '#b08cff', vehicule: 'Berlingo GF-310-SM' },
-      { id: 'adm', code: 'ADM_JACOTET Brice', nom: 'Brice JACOTET', prenom: 'Brice', email: 'admin@gfym.fr', pwd: 'admin2026', role: 'admin', metier: 'Direction · Siège Strasbourg', tel: '03 88 00 00 00', color: '#ff7a1a' }
+      { id: 'adm', code: 'ADM_JACOTET Brice', nom: 'Brice JACOTET', prenom: 'Brice', email: 'admin@gfym.fr', pwd: 'admin2026', role: 'admin', metier: 'Direction · Siège Strasbourg', tel: '03 88 00 00 00', color: '#e80c84' }
     ];
 
     const clients = [
