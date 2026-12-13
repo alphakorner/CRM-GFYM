@@ -7,7 +7,12 @@
 const API_CONFIG = {
   baseUrl: null,          // ex. 'https://api.gfym.fr' ou URL Supabase REST
   apiKey: null,           // clé anon Supabase / jeton API
-  endpoints: { closures: '/interventions/closures', interventions: '/interventions', activities: '/activities' }
+  snapshot: '/snapshot',  // GET : état complet {updatedAt, ...} pour la synchro live entre appareils (poll toutes les 15 s)
+  pollMs: 15000,
+  endpoints: {
+    closures: '/interventions/closures', interventions: '/interventions', 'intervention-delete': '/interventions/delete', activities: '/activities',
+    user: '/users', 'user-delete': '/users/delete', team: '/teams', 'team-delete': '/teams/delete', client: '/clients', 'client-delete': '/clients/delete', devis: '/devis'
+  }
 };
 
 /* ── Utilitaires ─────────────────────────────────────────────────── */
@@ -275,7 +280,7 @@ const Sync = {
     }
     for (const o of q) {
       try {
-        const ep = API_CONFIG.endpoints[o.kind === 'closure' ? 'closures' : o.kind === 'activity' ? 'activities' : 'interventions'];
+        const ep = API_CONFIG.endpoints[o.kind === 'closure' ? 'closures' : o.kind === 'activity' ? 'activities' : o.kind] || API_CONFIG.endpoints.interventions;
         const r = await fetch(API_CONFIG.baseUrl + ep, {
           method: 'POST', headers: { 'Content-Type': 'application/json', ...(API_CONFIG.apiKey ? { apikey: API_CONFIG.apiKey, Authorization: 'Bearer ' + API_CONFIG.apiKey } : {}) },
           body: JSON.stringify(o.payload)
@@ -284,7 +289,17 @@ const Sync = {
       } catch (e) { break; }
     }
     Store.save({ type: 'sync' });
-  }
+  },
+  /* Reçoit les changements faits sur les autres appareils (Supabase Realtime / API) */
+  async pull() {
+    if (!API_CONFIG.baseUrl || !navigator.onLine || this.pending()) return;
+    try {
+      const r = await fetch(API_CONFIG.baseUrl + API_CONFIG.snapshot, { headers: API_CONFIG.apiKey ? { apikey: API_CONFIG.apiKey, Authorization: 'Bearer ' + API_CONFIG.apiKey } : {} });
+      if (!r.ok) return; const j = await r.json();
+      if (j && j.updatedAt && j.updatedAt > (Store.data.updatedAt || '')) { Store.data = { ...Store.data, ...j, outbox: Store.data.outbox }; Store.save({ type: 'pull' }); }
+    } catch (e) { /* hors ligne */ }
+  },
+  start() { if (API_CONFIG.baseUrl) setInterval(() => this.pull(), API_CONFIG.pollMs || 15000); }
 };
 
 /* ── Géolocalisation ─────────────────────────────────────────────── */

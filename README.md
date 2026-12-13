@@ -27,3 +27,15 @@ Renseigner `API_CONFIG.baseUrl` et `apiKey` dans `js/core.js`. Chaque événemen
 ## APK
 - TWA (recommandé) : `npx @bubblewrap/cli init --manifest https://VOTRE-DOMAINE/manifest.json` puis `bubblewrap build`.
 - Capacitor : `npm i @capacitor/core @capacitor/cli @capacitor/android`, `npx cap init GFYM fr.gfym.terrain --web-dir .`, `npx cap add android`, `npx cap open android`.
+
+
+## Version 2 — Planning, devis, gestion complète, équipes
+
+- **Planning admin** (`#/a/planning`) : vues Jour (colonnes par technicien), Semaine, Mois et Agenda ; filtres technicien / statut / devis ; glisser-déposer à la souris ; clic sur un créneau vide pour créer ; conflits d'horaire signalés ; heures hors horaires grisées.
+- **Fenêtre détaillée** d'un rendez-vous : changer de client ou de site, modifier le client et le site, replanifier, réassigner l'équipe, changer le statut, dupliquer, supprimer, ouvrir ou modifier la fiche.
+- **Clients & sites** : créer, modifier, supprimer (avec confirmation et comptage des fiches concernées).
+- **Devis** (`#/a/devis`) : remontent automatiquement quand le technicien coche « Devis à faire » (même pendant la saisie). Ceux déjà en cours sont triés en premier, avec la saisie du technicien (note, matériel, travaux, photos) et un lien direct vers l'agenda.
+- **Menu Raccourcis** (bouton Menu / barre latérale) : planning, devis, à valider, urgences, nouvelle fiche, client, employé, export, état de la synchronisation.
+- **Équipes** : équipes personnalisables par métier (Électricité, Eau – Sanitaire, Embellissement, TCE), **page de réglages par employé** (identité, métiers, niveau, équipe, couleur d'agenda, horaires, autorisations, compte actif, mot de passe). Chaque réglage est enregistré immédiatement et diffusé en direct aux autres onglets ; les règles s'appliquent côté ouvrier (compte désactivé, photo / signature obligatoires, hors planning, téléphones visibles).
+- **Sélecteurs maison** : toutes les listes déroulantes natives sont remplacées par une fenêtre de choix avec recherche (`js/pick.js`).
+- **Synchro Supabase / API** : `API_CONFIG.endpoints` couvre `user`, `team`, `client`, `devis` et les suppressions ; `API_CONFIG.snapshot` + `Sync.pull()` récupèrent les changements des autres appareils (poll 15 s, ou Realtime à brancher).

@@ -49,9 +49,9 @@ const Fiche = {
       <div class="kv-grid">${Fiche.kv('Numéro', `<span class="num">${esc(iv.numero)}</span>`, true)}${Fiche.kv('Type', c?.type)}</div>
       ${Fiche.kv('Site', st.label)}
       <div class="kv"><span class="k">Contact du site</span><span class="v desc">${esc(addr)}</span></div>
-      <div>${(st.contacts || []).map(p => `
-        <div class="contact"><span class="av">${esc(initials(p.nom))}</span><div class="cwho"><b>${esc(p.nom)}</b><span>${esc(p.tel)}</span></div>
-          <a class="call" href="tel:${esc(p.tel.replace(/[^\d+]/g, ''))}" aria-label="Appeler ${esc(p.nom)}">${ic('phone')}</a></div>`).join('')}
+      <div>${(() => { const noTel = !Session.isAdmin() && Session.user.reglages?.voirTel === false; return (st.contacts || []).map(p => `
+        <div class="contact"><span class="av">${esc(initials(p.nom))}</span><div class="cwho"><b>${esc(p.nom)}</b>${noTel ? '' : `<span>${esc(p.tel)}</span>`}</div>
+          ${noTel ? '' : `<a class="call" href="tel:${esc(p.tel.replace(/[^\d+]/g, ''))}" aria-label="Appeler ${esc(p.nom)}">${ic('phone')}</a>`}</div>`).join(''); })()}
         ${st.email ? `<div class="contact"><span class="av">${ic('mail').replace('<svg', '<svg width="20" height="20"')}</span><div class="cwho"><b>Email</b><span style="font-family:var(--font)">${esc(st.email)}</span></div>
           <a class="call mail" href="mailto:${esc(st.email)}?subject=${encodeURIComponent('Intervention ' + iv.numero)}" aria-label="Envoyer un email">${ic('mail')}</a></div>` : ''}
       </div>`;

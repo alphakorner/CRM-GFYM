@@ -41,30 +41,31 @@ const App = {
     this.route = r;
     const V = {
       planning: () => Ouvrier.planning(), fiche: () => Ouvrier.detail(r.id), cr: () => Ouvrier.cr(r.id), activites: () => Ouvrier.activites(), compte: () => Ouvrier.compte(),
-      a_vue: () => Admin.vue(), a_fiches: () => Admin.fiches(), a_fiche: () => Admin.fiche(r.id), a_edit: () => Admin.edit(r.id), a_equipes: () => Admin.equipes(),
+      a_vue: () => Admin.vue(), a_planning: () => Admin.planning(), a_devis: () => Admin.devis(), a_reglages: () => Admin.reglages(r.id), a_fiches: () => Admin.fiches(), a_fiche: () => Admin.fiche(r.id), a_edit: () => Admin.edit(r.id), a_equipes: () => Admin.equipes(),
       a_equipe: () => Admin.equipe(r.id), a_clients: () => Admin.clients(), a_client: () => Admin.client(r.id), a_compte: () => Admin.compte()
     }[r.name];
     if (!V) { history.replaceState(null, '', admin ? '#/a/vue' : '#/planning'); return this.render(); }
-    const sub = ['fiche', 'cr', 'a_fiche', 'a_edit', 'a_equipe', 'a_client'].includes(r.name);
+    const sub = ['fiche', 'cr', 'a_fiche', 'a_edit', 'a_equipe', 'a_client', 'a_reglages'].includes(r.name);
     const oldView = $('.view'); const scroll = keep && oldView ? oldView.scrollTop : 0;
     const v = V();
     const nav = admin
-      ? [['#/a/vue', 'grid', 'Vue globale', ['a_vue']], ['#/a/fiches', 'list', 'Fiches', ['a_fiches', 'a_fiche', 'a_edit']], ['#/a/equipes', 'users', 'Équipes', ['a_equipes', 'a_equipe']], ['#/a/clients', 'building', 'Clients', ['a_clients', 'a_client']], ['#/a/compte', 'user', 'Compte', ['a_compte']]]
+      ? [['#/a/vue', 'grid', 'Vue globale', ['a_vue']], ['#/a/planning', 'calendar', 'Planning', ['a_planning']], ['#/a/fiches', 'list', 'Fiches', ['a_fiches', 'a_fiche', 'a_edit']], ['#/a/devis', 'flag', 'Devis', ['a_devis'], false], ['#/a/equipes', 'users', 'Équipes', ['a_equipes', 'a_equipe', 'a_reglages'], false], ['#/a/clients', 'building', 'Clients', ['a_clients', 'a_client']], ['#/a/compte', 'user', 'Compte', ['a_compte']]]
       : [['#/planning', 'van', 'Interventions', ['planning', 'fiche', 'cr']], ['#/activites', 'clock', 'Mes activités', ['activites']], ['#/compte', 'user', 'Compte', ['compte']]];
     const active = nav.findIndex(n => n[3].includes(r.name));
+    const mob = admin ? nav.filter(n => n[4] !== false) : nav; const mActive = mob.findIndex(n => n[3].includes(r.name)); const mCount = mob.length + (admin ? 1 : 0);
     const pending = admin ? Store.data.interventions.filter(i => i.statut === 'realisee').length : 0;
     app.innerHTML = `<div class="shell ${admin ? 'admin' : 'ouvrier'}">
       ${admin ? `<aside class="sidebar"><div class="brand" style="margin:6px 8px 24px;flex-direction:column;align-items:flex-start;gap:8px">${BRAND.logo('', '#fff')}<div class="brand-sub">Pilotage · Siège</div></div>
         ${nav.map((n, i) => `<a class="side-link ${i === active ? 'on' : ''}" href="${n[0]}">${ic(n[1])}${n[2]}${n[0] === '#/a/fiches' && pending ? `<span class="badge st-realisee" style="margin-left:auto">${pending}</span>` : ''}</a>`).join('')}
-        <div class="side-foot"><div class="who" style="padding:10px">${UI.av(Session.user)}<span>${esc(Session.user.nom)}<br><small style="color:var(--text-3)">Administrateur</small></span></div></div></aside>` : ''}
+        <button class="side-link" data-act="admin-menu" style="margin-top:8px">${ic('menu')}Raccourcis</button><div class="side-foot"><div class="who" style="padding:10px">${UI.av(Session.user)}<span>${esc(Session.user.nom)}<br><small style="color:var(--text-3)">Administrateur</small></span></div></div></aside>` : ''}
       <div class="main">${v.top || ''}<div class="view ${sub ? 'no-nav' : ''} ${keep ? '' : (this.dir === 'back' ? 'enter-back' : 'enter')}">${v.html}</div></div>
-      ${sub ? '' : `<nav class="bottom-nav" aria-label="Navigation principale"><span class="pill"></span>${nav.map((n, i) => `<a href="${n[0]}" class="${i === active ? 'on' : ''}" ${i === active ? 'aria-current="page"' : ''}>${ic(n[1])}<span>${n[2]}</span>${n[0] === '#/a/fiches' && pending ? `<span class="nav-dot">${pending}</span>` : ''}</a>`).join('')}</nav>`}
+      ${sub ? '' : `<nav class="bottom-nav" aria-label="Navigation principale"><span class="pill"></span>${mob.map((n, i) => `<a href="${n[0]}" class="${i === mActive ? 'on' : ''}" ${i === mActive ? 'aria-current="page"' : ''}>${ic(n[1])}<span>${n[2]}</span>${n[0] === '#/a/fiches' && pending ? `<span class="nav-dot">${pending}</span>` : ''}</a>`).join('')}${admin ? `<button class="nav-menu" data-act="admin-menu" aria-label="Menu et raccourcis">${ic('menu')}<span>Menu</span></button>` : ''}</nav>`}
       ${v.fab || ''}</div>`;
     const view = $('.view'); if (keep) view.scrollTop = scroll;
     // Pilule animée de la navigation basse
-    const bn = $('.bottom-nav'); if (bn && active >= 0) { const pill = $('.pill', bn); const n = nav.length; const prev = this._pillIdx ?? active;
+    const bn = $('.bottom-nav'); if (bn && mActive >= 0) { const pill = $('.pill', bn); const n = mCount; const prev = this._pillIdx ?? mActive;
       const place = (i) => { pill.style.left = `calc(8px + (100% - 16px) / ${n} * ${i})`; pill.style.width = `calc((100% - 16px) / ${n})`; };
-      pill.style.transition = 'none'; place(prev); pill.offsetWidth; pill.style.transition = ''; requestAnimationFrame(() => place(active)); this._pillIdx = active; }
+      pill.style.transition = 'none'; place(prev); pill.offsetWidth; pill.style.transition = ''; requestAnimationFrame(() => place(mActive)); this._pillIdx = mActive; }
     this.dir = 'fwd';
     if (r.name === 'planning') this.bindSwipe();
   },
@@ -80,6 +81,7 @@ const App = {
     await Media.loadAll();
     if (!Store.load() || !Store.data.interventions) await Seed.install();
     Session.restore();
+    Equipes.ensure(); Pick.init(); Sync.start();
     Bus.init();
     Bus.on((evt) => {
       if (!Session.user) return;
@@ -140,6 +142,7 @@ const Login = {
     const u = Store.data.users.find(x => x.email.toLowerCase() === String(email).trim().toLowerCase());
     if (!email || !pwd) S.loginErr = 'Saisissez votre email et votre mot de passe.';
     else if (!u || u.pwd !== pwd) S.loginErr = 'Email ou mot de passe incorrect.';
+    else if (u.actif === false) S.loginErr = 'Ce compte est désactivé. Contactez la direction.';
     else if (u.role !== role) S.loginErr = u.role === 'admin' ? 'Ce compte est un compte Administrateur : choisissez l\'accès « Administrateur ».' : 'Ce compte est un compte Ouvrier : choisissez l\'accès « Ouvrier / Salarié ».';
     else S.loginErr = null;
     if (S.loginErr) { App.render(); $('#loginform')?.classList.add('shake'); if (navigator.vibrate) navigator.vibrate([40, 40, 40]); return; }

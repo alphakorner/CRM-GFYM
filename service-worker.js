@@ -1,9 +1,9 @@
 /* GFYM Terrain — Service worker : application disponible hors ligne */
-const VERSION = 'gfym-terrain-v1.2.0';
+const VERSION = 'gfym-terrain-v2.0.0';
 const SHELL = [
   './', './index.html', './manifest.json', './css/app.css',
-  './js/brand.js', './js/core.js', './js/ui.js', './js/seed.js', './js/app.js', './js/fiche.js', './js/ouvrier.js', './js/admin.js', './js/pdf.js',
-  './lib/jspdf.umd.min.js', './icons/icon.svg', './img/logo-gfym-blanc.svg', './img/logo-mark.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
+  './js/brand.js', './js/core.js', './js/ui.js', './js/pick.js', './js/planning.js', './js/devis.js', './js/equipes.js', './js/seed.js', './js/app.js', './js/fiche.js', './js/ouvrier.js', './js/admin.js', './js/pdf.js',
+  './lib/jspdf.umd.min.js', './icons/icon.svg', './img/logo-gfym-blanc.svg', './img/logo-mark.svg', './img/metier-electricite.svg', './img/metier-eau-sanitaire.svg', './img/metier-embellissement.svg', './img/metier-tce.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

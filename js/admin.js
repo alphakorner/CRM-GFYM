@@ -94,7 +94,7 @@ const Admin = {
     <div class="map-legend">${Store.ouvriers().map(u => `<span><i class="dot" style="background:${u.color}"></i>${esc(u.prenom)}</span>`).join('')}<span><i class="dot" style="border:2px solid var(--text-3);border-radius:2px"></i>Sites clients</span></div>`;
   },
   top(title, extra = '') {
-    return `<div class="topbar"><h2>${esc(title)}</h2>${extra}<button class="icon-btn" data-act="refresh-admin" aria-label="Actualiser">${ic('refresh')}</button></div>`;
+    return `<div class="topbar"><h2>${esc(title)}</h2>${extra}<button class="icon-btn" data-act="admin-menu" aria-label="Menu et raccourcis">${ic('menu')}</button><button class="icon-btn" data-act="refresh-admin" aria-label="Actualiser">${ic('refresh')}</button></div>`;
   },
 
   /* ── 2. Planning & fiches ──────────────────────────────────────── */
@@ -183,9 +183,9 @@ const Admin = {
 
   /* ── Création / édition (crayon admin) ─────────────────────────── */
   edit(id) {
-    const isNew = id === 'new';
+    const isNew = id === 'new'; const pre = isNew ? (App.state.prefill || {}) : {}; if (!isNew) App.state.prefill = null;
     const now = new Date(); now.setMinutes(0, 0, 0); now.setHours(now.getHours() + 1);
-    const iv = isNew ? { numero: '(nouveau)', si: 'SI' + (21200 + Math.floor(Math.random() * 700)), categorie: CATEGORIES[0], description: '', clientId: Store.data.clients[0].id, siteId: Store.data.clients[0].sites[0].id, statut: 'planifiee', planifie: now.toISOString(), dureePrevue: 60, drapeaux: [], communs: { EBER: false, GF2: false, SAS: false }, logement: { type: 'LOGEMENT OCCUPE', locataire: '', etage: '', porte: '' }, equipe: ['u001'] } : Store.iv(id);
+    const iv = isNew ? { numero: '(nouveau)', si: 'SI' + (21200 + Math.floor(Math.random() * 700)), categorie: pre.categorie || CATEGORIES[0], description: pre.description || '', clientId: pre.siteId ? pre.clientId : (Store.client(pre.clientId) || Store.data.clients[0]).id, siteId: pre.siteId || (Store.client(pre.clientId) || Store.data.clients[0]).sites[0].id, statut: 'planifiee', planifie: pre.planifie || now.toISOString(), dureePrevue: 60, drapeaux: [], communs: { EBER: false, GF2: false, SAS: false }, logement: { type: 'LOGEMENT OCCUPE', locataire: '', etage: '', porte: '' }, equipe: pre.equipe || [Store.ouvriers()[0].id] } : Store.iv(id);
     if (!iv) return App.notFound();
     const p = new Date(iv.planifie); const lg = iv.logement || {}; const cr = iv.cr;
     const allSites = Store.data.clients.flatMap(c => c.sites.map(s => ({ c, s })));
@@ -247,7 +247,7 @@ const Admin = {
       const after = JSON.stringify({ c: iv.clientId, s: iv.siteId, cat: iv.categorie, d: iv.description, p: iv.planifie, du: iv.dureePrevue, e: iv.equipe, st: iv.statut, cr: iv.cr });
       Store.log(iv, before === after ? 'Fiche vérifiée par l\'administrateur' : `Fiche modifiée par l'administrateur${prevStatut !== iv.statut ? ` (statut : ${STATUTS[prevStatut].label} → ${STATUTS[iv.statut].label})` : ''}`);
     }
-    Sync.push('intervention', { id: iv.id, numero: iv.numero, statut: iv.statut });
+    App.state.prefill = null; Sync.push('intervention', { id: iv.id, numero: iv.numero, statut: iv.statut });
     UI.toast('ok', isNew ? 'Intervention créée' : 'Fiche enregistrée', `${iv.numero} · ${iv.equipe.map(x => Store.user(x)?.nom).join(', ')}`);
     App.go('#/a/fiche/' + iv.id, true, true);
   },
@@ -306,23 +306,24 @@ const Admin = {
   clients() {
     return {
       top: Admin.top('Clients & sites'),
-      html: `<div class="view-inner wide"><div class="page-h"><div><h1>Clients & sites</h1><p>Bailleurs, syndics et particuliers · historique par adresse et par logement</p></div></div>
-        <div class="stagger">${Store.data.clients.map(c => { const n = Admin.ivs().filter(i => i.clientId === c.id); return `
+      html: `<div class="view-inner wide"><div class="page-h"><div><h1>Clients & sites</h1><p>Bailleurs, syndics et particuliers · historique par adresse et par logement</p></div><button class="btn btn-primary btn-sm" data-act="client-edit" data-id="new">${ic('plus')}Nouveau client</button></div>
+        <div class="stagger">${Store.data.clients.map(c => { const n = Admin.ivs().filter(i => i.clientId === c.id); return `<div class="crow">
           <button class="client-row glass" data-go="#/a/client/${c.id}"><span class="logo" style="background:${c.color}22;color:${c.color}">${esc(initials(c.nom))}</span>
             <span style="flex:1;min-width:0"><b style="display:block;font-size:1.05em">${esc(c.nom)}</b><span style="color:var(--text-3);font-size:.88em">${esc(c.type)} · ${c.sites.length} site(s) · ${n.length} intervention(s)</span></span>
-            <span style="text-align:right"><span class="badge st-en_cours" style="${n.some(i => !isClosed(i)) ? '' : 'display:none'}">${n.filter(i => !isClosed(i)).length} ouverte(s)</span></span>${ic('right')}</button>`; }).join('')}</div></div>`
+            <span style="text-align:right"><span class="badge st-en_cours" style="${n.some(i => !isClosed(i)) ? '' : 'display:none'}">${n.filter(i => !isClosed(i)).length} ouverte(s)</span></span>${ic('right')}</button><button class="icon-btn glass crow-m" data-act="client-menu" data-id="${c.id}" aria-label="Actions sur le client">${ic('more')}</button></div>`; }).join('')}</div></div>`
     };
   },
   client(id) {
     const c = Store.client(id); if (!c) return App.notFound();
     return {
-      top: `<div class="topbar"><button class="icon-btn" data-back aria-label="Retour">${ic('back')}</button><h2>${esc(c.nom)}</h2><a class="icon-btn" href="mailto:${esc(c.email)}" aria-label="Email">${ic('mail')}</a></div>`,
+      top: `<div class="topbar"><button class="icon-btn" data-back aria-label="Retour">${ic('back')}</button><h2>${esc(c.nom)}</h2><a class="icon-btn" href="mailto:${esc(c.email)}" aria-label="Email">${ic('mail')}</a><button class="icon-btn edit" data-act="client-edit" data-id="${c.id}" aria-label="Modifier le client">${ic('pencil')}</button><button class="icon-btn" data-act="client-menu" data-id="${c.id}" aria-label="Plus">${ic('more')}</button></div>`,
       html: `<div class="view-inner wide">
         <div class="profile glass"><span class="av" style="background:${c.color}22;color:${c.color}">${esc(initials(c.nom))}</span><div><h3>${esc(c.nom)}</h3><div style="color:var(--text-2)">${esc(c.type)} · ${esc(c.tel)} · ${esc(c.email)}</div></div></div>
         ${c.sites.map(s => { const ivs = Admin.ivs().filter(i => i.siteId === s.id).sort((a, b) => new Date(b.planifie) - new Date(a.planifie));
           const byLg = {}; ivs.forEach(i => { const k = [i.logement?.etage, i.logement?.porte].filter(x => x && x !== '—').join(' · porte ') || 'Général'; (byLg[k] = byLg[k] || []).push(i); });
           return `<div class="site-block glass"><div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1;min-width:0"><h4>${esc(s.adresse)} — ${s.cp} ${esc(s.ville)}</h4><span style="color:var(--text-3);font-size:.88em">${esc(s.label)} · ${s.contacts.map(x => esc(x.nom) + ' ' + esc(x.tel)).join(' · ')}</span></div>
-            <a class="btn btn-ghost btn-sm" href="${routeUrl(s.adresse + ', ' + s.cp + ' ' + s.ville)}" target="_blank" rel="noopener">${ic('nav')}GPS</a></div>
+            <a class="btn btn-ghost btn-sm" href="${routeUrl(s.adresse + ', ' + s.cp + ' ' + s.ville)}" target="_blank" rel="noopener">${ic('nav')}GPS</a>
+              <button class="icon-btn" data-act="site-edit" data-c="${c.id}" data-s="${s.id}" aria-label="Modifier le site">${ic('pencil')}</button></div>
             ${Object.entries(byLg).map(([k, list]) => `<div class="section-t" style="margin:14px 0 4px">Logement : ${esc(k)}${list[0].logement?.locataire && list[0].logement.locataire !== '—' ? ' — ' + esc(list[0].logement.locataire) : ''}</div>
               ${list.map(i => `<button class="lg" style="width:100%;text-align:left" data-go="#/a/fiche/${i.id}">${badge(i.statut)}<span style="flex:1;min-width:0"><b class="num">${esc(i.numero)}</b> · ${esc(i.categorie)}<br><span style="color:var(--text-3);font-size:.85em">${D.frhm(new Date(i.planifie))} · ${i.equipe.map(x => esc(Store.user(x)?.nom)).join(', ')}</span></span>${ic('right')}</button>`).join('')}`).join('') || '<p style="color:var(--text-3);margin-top:10px">Aucune intervention sur ce site.</p>'}
           </div>`; }).join('')}
@@ -370,10 +371,11 @@ Object.assign(App.actions, {
   },
   'admin-more'(el) {
     const iv = Store.iv(el.dataset.id);
-    const items = [{ ic: 'pencil', label: 'Modifier la fiche', fn: () => App.go('#/a/edit/' + iv.id) }, { ic: 'pdf', label: 'Compte rendu PDF', fn: () => Pdf.make(iv) }];
+    const items = [{ ic: 'pencil', label: 'Modifier la fiche', fn: () => App.go('#/a/edit/' + iv.id) }, { ic: 'calendar', label: 'Voir dans le planning', fn: () => App.actions['devis-agenda']({ dataset: { id: iv.id } }) }, { ic: 'pdf', label: 'Compte rendu PDF', fn: () => Pdf.make(iv) }];
     if (iv.statut === 'realisee') items.push({ ic: 'shield', label: 'Valider la fiche', fn: () => App.actions.validate({ dataset: { id: iv.id } }) });
     if (isClosed(iv)) items.push({ ic: 'reopen', label: 'Rouvrir pour l\'ouvrier', fn: () => App.actions.reopen({ dataset: { id: iv.id } }) });
     if (iv.cloture?.gps === 'ok') items.push({ ic: 'pin', label: 'Lieu de clôture sur la carte', fn: () => window.open(mapsUrl(iv.cloture.lat, iv.cloture.lng), '_blank') });
+    items.push({ sep: true }, { ic: 'trash', label: 'Supprimer la fiche', danger: true, fn: () => App.actions['pl-del']({ dataset: { id: iv.id } }) });
     UI.menu(items);
   },
   csv() {

@@ -374,9 +374,10 @@ const Closure = {
     const d = iv.crDraft || {}; const m = [];
     if (!d.domaine) m.push(['st-dom', 'Sur quoi intervenons-nous ?']);
     if (!d.travaux || d.travaux.trim().length < 5) m.push(['st-trav', 'Description des travaux']);
-    if (!d.photos?.length) m.push(['st-ph', 'Au moins une photo après intervention']);
+    const rg = Session.user?.reglages || {};
+    if (rg.photosObl !== false && !d.photos?.length) m.push(['st-ph', 'Au moins une photo après intervention']);
     if (!d.signataire?.trim()) m.push(['st-sig', 'Nom du signataire']);
-    if (!d.sigClient) m.push(['st-sig', 'Signature du client']);
+    if (rg.sigObl !== false && !d.sigClient) m.push(['st-sig', 'Signature du client']);
     if (d.paiement?.oui && !(parseFloat(String(d.paiement.montant).replace(',', '.')) > 0)) m.push(['st-pay', 'Montant du paiement']);
     if (!d.sigTech) m.push(['st-tech', 'Signature technicien']);
     CR.CHECKS.forEach(([k, l]) => { if (!d.checklist?.[k]) m.push(['st-ck', 'Contrôle : ' + l]); });
@@ -459,7 +460,7 @@ const Declare = {
   open() {
     const sh = UI.sheet(`<h3>Déclarer</h3><p class="sub">Que faites-vous en ce moment ?</p>
       <div class="act-grid">${Object.entries(ACT_TYPES).filter(([k]) => k !== 'intervention').map(([k, t]) => `<button class="act" data-t="${k}"><span style="color:${t.c}">${ic(t.ic)}</span>${t.label}</button>`).join('')}
-        <button class="act" data-t="hors" style="border-color:rgba(232,12,132,.4)"><span style="color:var(--accent-2)">${ic('plus')}</span>Intervention hors planning</button></div>
+        ${Session.user.reglages?.horsPlanning === false ? '' : `<button class="act" data-t="hors" style="border-color:rgba(232,12,132,.4)"><span style="color:var(--accent-2)">${ic('plus')}</span>Intervention hors planning</button>`}</div>
       <div id="dc-form"></div>`);
     sh.addEventListener('click', (e) => {
       const a = e.target.closest('.act'); if (a) { $$('.act', sh).forEach(x => x.classList.toggle('on', x === a)); return a.dataset.t === 'hors' ? Declare.hors(sh) : Declare.form(sh, a.dataset.t); }
