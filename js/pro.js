@@ -120,14 +120,14 @@ const Stats = {
   /* Graphique d'activité : planifiées vs clôturées */
   activity() {
     const n = App.state.actRange || 14, days = Stats.days(n), a = Stats.series('all', days), b = Stats.series('today_closed', days);
-    const W = 640, H = 200, P = { l: 30, r: 10, t: 12, b: 26 }, max = Math.max(2, ...a, ...b), iw = W - P.l - P.r, ih = H - P.t - P.b, st = iw / (n - 1);
+    const W = innerWidth > 900 ? 1100 : 640, H = 200, P = { l: 30, r: 10, t: 12, b: 26 }, max = Math.max(2, ...a, ...b), iw = W - P.l - P.r, ih = H - P.t - P.b, st = iw / (n - 1);
     const X = (i) => P.l + i * st, Y = (v) => P.t + ih - (v / max) * ih;
     const path = (s) => s.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
     const area = (s) => `${path(s)} L${X(n - 1)} ${P.t + ih} L${P.l} ${P.t + ih}Z`;
     const ticks = [0, Math.ceil(max / 2), max];
     const every = n > 14 ? 5 : n > 7 ? 2 : 1;
     const sa = a.reduce((x, y) => x + y, 0), sb = b.reduce((x, y) => x + y, 0);
-    return `<div class="panel glass act"><div class="panel-h"><div><h3>Activité</h3><span class="sub">${sa} planifiée(s) · ${sb} clôturée(s) · taux de clôture ${sa ? Math.round(sb / sa * 100) : 0} %</span></div>
+    return `<div class="panel glass actv"><div class="panel-h"><div><h3>Activité</h3><span class="sub">${sa} planifiée(s) · ${sb} clôturée(s) · taux de clôture ${sa ? Math.round(sb / sa * 100) : 0} %</span></div>
         <div class="seg act-seg">${[7, 14, 30].map(k => `<button class="${k === n ? 'on' : ''}" data-act="act-range" data-n="${k}">${k} j</button>`).join('')}</div></div>
       <div class="act-legend"><span><i style="background:var(--plan)"></i>Planifiées</span><span><i style="background:var(--done)"></i>Clôturées</span></div>
       <svg class="act-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Interventions planifiées et clôturées sur ${n} jours">
@@ -138,7 +138,7 @@ const Stats = {
         ${days.map((d, i) => `<g class="col"><rect x="${X(i) - st / 2}" y="${P.t}" width="${st}" height="${ih}" fill="transparent"/><line class="gd" x1="${X(i)}" x2="${X(i)}" y1="${P.t}" y2="${P.t + ih}"/>
           <circle cx="${X(i)}" cy="${Y(a[i])}" r="4" fill="var(--plan)"/><circle cx="${X(i)}" cy="${Y(b[i])}" r="4" fill="var(--done)"/>
           <g class="tip" transform="translate(${Math.min(Math.max(X(i) - 62, 4), W - 128)},${P.t})"><rect width="124" height="54" rx="10"/><text x="10" y="18" class="tt">${D.fr(d).slice(0, 5)} · ${JOURS_C[d.getDay()]}</text><text x="10" y="34" class="tv" fill="var(--plan)">● ${a[i]} planifiée(s)</text><text x="10" y="48" class="tv" fill="var(--done)">● ${b[i]} clôturée(s)</text></g>
-          ${i % every === 0 || i === n - 1 ? `<text class="ax" x="${X(i)}" y="${H - 6}" text-anchor="middle">${d.getDate()}/${d.getMonth() + 1}</text>` : ''}</g>`).join('')}
+          ${(i % every === 0 && n - 1 - i >= every / 2 + 0.5) || i === n - 1 ? `<text class="ax" x="${X(i)}" y="${H - 6}" text-anchor="middle">${d.getDate()}/${d.getMonth() + 1}</text>` : ''}</g>`).join('')}
       </svg></div>`;
   }
 };

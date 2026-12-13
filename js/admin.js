@@ -66,7 +66,7 @@ const Admin = {
       <div class="t"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:0">${esc(c.nom)} — ${esc(st.ville)}</b>${badge(iv.statut)}</div>
         <div class="www">
           <div><i>Qui</i><span>${esc(cl.byName)} · <span class="num">${esc(cl.byCode.split('_')[0])}</span></span></div>
-          <div><i>Quand</i><span class="num">${D.fr(new Date(cl.at))} ${D.hms(new Date(cl.at))}</span><span style="color:var(--text-3)">· ${D.ago(new Date(cl.at))}</span></div>
+          <div><i>Quand</i><span><span class="num">${D.fr(new Date(cl.at))} ${D.hms(new Date(cl.at))}</span> <span style="color:var(--text-3);white-space:nowrap">· ${D.ago(new Date(cl.at))}</span></span></div>
           <div><i>Où</i>${cl.gps === 'ok' ? `<span>${geoTag(cl.lat, cl.lng, { by: cl.by, who: cl.byName, addr: cl.addr, acc: cl.acc })}<br><span style="color:var(--text-3)">${fmtDist(cl.dist)} du site</span></span>` : '<span style="color:var(--danger);font-weight:700">Position non transmise</span>'}</div>
         </div></div></button>`;
   },

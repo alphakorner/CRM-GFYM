@@ -1,5 +1,5 @@
 /* GFYM Terrain — Service worker : application disponible hors ligne */
-const VERSION = 'gfym-terrain-v3.1.0';
+const VERSION = 'gfym-terrain-v3.2.0';
 const SHELL = [
   './', './index.html', './manifest.json', './css/app.css', './css/theme-light.css', './css/pro.css', './lib/fx.bundle.js',
   './js/brand.js', './js/core.js', './js/ui.js', './js/pick.js', './js/planning.js', './js/devis.js', './js/equipes.js', './js/forms.js', './js/pro.js', './js/seed.js', './js/app.js', './js/fiche.js', './js/ouvrier.js', './js/admin.js', './js/pdf.js',
