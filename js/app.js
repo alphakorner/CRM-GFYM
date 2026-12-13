@@ -9,7 +9,7 @@ const App = {
   prefs: JSON.parse(localStorage.getItem('gfym_prefs') || '{}'),
   state: { day: new Date(), edit: {}, secs: {}, descOpen: {}, onlyRemain: false, loading: false, loginRole: 'ouvrier', showPwd: false,
     af: { q: '', statut: 'all', periode: 'all', ouvrier: 'all', client: 'all', ville: 'all' } },
-  savePrefs() { localStorage.setItem('gfym_prefs', JSON.stringify(this.prefs)); document.documentElement.dataset.text = this.prefs.text || ''; },
+  savePrefs() { localStorage.setItem('gfym_prefs', JSON.stringify(this.prefs)); document.documentElement.dataset.text = this.prefs.text || ''; document.documentElement.dataset.theme = this.prefs.theme || 'light'; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = (this.prefs.theme || 'light') === 'dark' ? '#141518' : '#f4f5f8'; },
 
   /* ── Routage par hash ──────────────────────────────────────────── */
   parse(h) {
@@ -55,9 +55,9 @@ const App = {
     const mob = admin ? nav.filter(n => n[4] !== false) : nav; const mActive = mob.findIndex(n => n[3].includes(r.name)); const mCount = mob.length + (admin ? 1 : 0);
     const pending = admin ? Store.data.interventions.filter(i => i.statut === 'realisee').length : 0;
     app.innerHTML = `<div class="shell ${admin ? 'admin' : 'ouvrier'}">
-      ${admin ? `<aside class="sidebar"><div class="brand" style="margin:6px 8px 24px;flex-direction:column;align-items:flex-start;gap:8px">${BRAND.logo('', '#fff')}<div class="brand-sub">Pilotage · Siège</div></div>
-        ${nav.map((n, i) => `<a class="side-link ${i === active ? 'on' : ''}" href="${n[0]}">${ic(n[1])}${n[2]}${n[0] === '#/a/fiches' && pending ? `<span class="badge st-realisee" style="margin-left:auto">${pending}</span>` : ''}</a>`).join('')}
-        <button class="side-link" data-act="admin-menu" style="margin-top:8px">${ic('menu')}Raccourcis</button><div class="side-foot"><div class="who" style="padding:10px">${UI.av(Session.user)}<span>${esc(Session.user.nom)}<br><small style="color:var(--text-3)">Administrateur</small></span></div></div></aside>` : ''}
+      ${admin ? `<aside class="sidebar"><div class="brand" style="margin:6px 8px 24px;flex-direction:column;align-items:flex-start;gap:8px">${BRAND.logo()}<div class="brand-sub">Pilotage · Siège</div></div>
+        ${nav.map((n, i) => `<a class="side-link ${i === active ? 'on' : ''}" href="${n[0]}">${ic(n[1])}${n[2]}${n[0] === '#/a/fiches' && pending ? `<span class="badge st-realisee" style="margin-left:auto">${pending}</span>` : ''}${n[0] === '#/a/devis' || n[0] === '#/a/planning' ? '<span class="mbadge" style="margin-left:auto" data-metal-badge>New</span>' : ''}</a>`).join('')}
+        <button class="side-link" data-act="admin-menu" style="margin-top:8px">${ic('menu')}Raccourcis</button><div class="side-foot">${typeof Accounts !== 'undefined' ? Accounts.chip() : ''}</div></aside>` : ''}
       <div class="main">${v.top || ''}<div class="view ${sub ? 'no-nav' : ''} ${keep ? '' : (this.dir === 'back' ? 'enter-back' : 'enter')}">${v.html}</div></div>
       ${sub ? '' : `<nav class="bottom-nav" aria-label="Navigation principale"><span class="pill"></span>${mob.map((n, i) => `<a href="${n[0]}" class="${i === mActive ? 'on' : ''}" ${i === mActive ? 'aria-current="page"' : ''}>${ic(n[1])}<span>${n[2]}</span>${n[0] === '#/a/fiches' && pending ? `<span class="nav-dot">${pending}</span>` : ''}</a>`).join('')}${admin ? `<button class="nav-menu" data-act="admin-menu" aria-label="Menu et raccourcis">${ic('menu')}<span>Menu</span></button>` : ''}</nav>`}
       ${v.fab || ''}</div>`;
@@ -103,6 +103,7 @@ const App = {
     document.addEventListener('click', (e) => this.onClick(e));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('.viewer')) $('.viewer').remove(); else UI.closeSheet(); } if (e.key === 'Enter' && e.target.matches('[role="button"][data-go]')) e.target.click(); });
     this.render();
+    window.FX?.init();
     $('#splash')?.classList.add('gone'); setTimeout(() => $('#splash')?.remove(), 500);
   },
   onClick(e) {
@@ -119,7 +120,7 @@ const Login = {
   html() {
     const S = App.state; const r = S.loginRole;
     return `<div class="login"><div class="login-box stagger">
-      <div class="brand" style="flex-direction:column;align-items:flex-start;gap:10px">${BRAND.logo()}<div class="brand-sub"><b style="color:var(--text-2)">Terrain</b> · Dépannage · Maintenance · Sanitaire · Tous corps d'état — Alsace</div></div>
+      <div class="brand" style="flex-direction:column;align-items:flex-start;gap:10px">${BRAND.logo()}<div class="brand-sub"><b style="color:var(--text-2)">Terrain</b> <span class="mbadge" data-metal-badge>Pro</span> · Dépannage · Maintenance · Sanitaire · Tous corps d'état — Alsace</div></div>
       <div><h1>Bonjour 👋<br>Connectez-vous</h1><p class="lead">Choisissez votre accès puis saisissez vos identifiants.</p></div>
       <div class="role-switch" role="radiogroup" aria-label="Type d'accès">
         <button class="role ${r === 'ouvrier' ? 'on' : ''}" data-act="role" data-r="ouvrier" role="radio" aria-checked="${r === 'ouvrier'}">${ic('helmet')}<b>Ouvrier / Salarié</b><span>Planning, fiches, compte rendu, clôture</span></button>
@@ -129,7 +130,7 @@ const Login = {
         ${S.loginErr ? `<div class="login-err" role="alert">${esc(S.loginErr)}</div>` : ''}
         <div class="field"><label class="label" for="lg-email">Email</label><input class="input" id="lg-email" type="email" inputmode="email" autocomplete="username" placeholder="${r === 'admin' ? 'admin@gfym.fr' : 'prenom.nom@gfym.fr'}" value="${esc(S.loginEmail || '')}"></div>
         <div class="field"><label class="label" for="lg-pwd">Mot de passe</label><div class="input-wrap"><input class="input" id="lg-pwd" type="${S.showPwd ? 'text' : 'password'}" autocomplete="current-password" placeholder="••••••••"><button type="button" class="icon-btn" data-act="pwd" aria-label="${S.showPwd ? 'Masquer' : 'Afficher'} le mot de passe">${ic(S.showPwd ? 'eyeoff' : 'eye')}</button></div></div>
-        <button type="submit" class="btn btn-primary btn-xl btn-block" style="margin-top:6px">${ic('lock')}SE CONNECTER</button>
+        <button type="submit" class="btn btn-primary btn-xl btn-block" style="margin-top:6px" data-metal="chromatic" data-fx-block>${ic('lock')}SE CONNECTER</button>
       </form>
       <div class="demo-title">Comptes de démonstration</div>
       <button class="demo glass" data-act="demo" data-u="ouvrier"><span class="av" style="background:rgba(255,154,77,.16);color:#ff9a4d">FV</span><span class="meta"><b>Compte Ouvrier (Démo)</b><small>ouvrier@gfym.fr · gfym2026</small><small style="display:block">001_VELA LOPEZ Fabrice</small></span><span class="go">ENTRER →</span></button>

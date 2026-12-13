@@ -107,7 +107,7 @@ const PL = {
       return `<section class="${D.same(d, now) ? 'today' : ''}"><header><b>${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}</b><span>${ivs.length ? ivs.length + ' rendez-vous · ' + D.durTxt(ivs.reduce((t, i) => t + (i.dureePrevue || 0), 0)) : 'Libre'}</span>
         <button class="icon-btn" data-act="pl-add" data-day="${D.ymd(d)}" aria-label="Ajouter">${ic('plus')}</button></header>
         ${ivs.map(iv => { const { c, st } = Fiche.ctx(iv); const team = iv.equipe.map(id => Store.user(id)).filter(Boolean);
-          return `<button class="pl-card glass ${PL.st().flash === iv.id ? 'flash' : ''}" data-act="pl-open" data-id="${iv.id}" style="--c:${PL.col(iv.statut)}">
+          return `<button class="pl-card glass ${PL.st().flash === iv.id ? 'flash' : ''}" data-act="pl-open" data-id="${iv.id}" style="--c:${PL.col(iv.statut)}" ${iv.statut === 'en_cours' ? 'data-beam="md" data-fx-block' : ''}>
             <span class="t"><b class="num">${D.hm(PL.start(iv))}</b><small class="num">${D.hm(PL.end(iv))}</small></span>
             <span class="m"><span class="l1">${badge(iv.statut)}${Devis.is(iv) ? '<i class="pl-tag">DEVIS</i>' : ''}${PL.conflict(iv) ? `<i class="pl-tag red">${ic('alert')}CONFLIT</i>` : ''}</span>
               <b>${esc(c.nom)}</b><span class="a">${esc(st.adresse)}, ${esc(st.ville)}</span><span class="a">${esc(iv.categorie)}</span>
@@ -131,7 +131,7 @@ const PL = {
           ${Store.ouvriers().map(u => `<button class="chip ${s.ouvrier === u.id ? 'on' : ''}" data-act="pl-ouv" data-v="${u.id}"><i class="dotc" style="background:${u.color}"></i>${esc(u.nom.split(' ')[0])}</button>`).join('')}
           <button class="chip ${s.devis ? 'on' : ''}" data-act="pl-devis">${ic('flag')}Devis</button></div>
           <div class="pl-right"><select class="select pl-sel" data-pl="statut" aria-label="Statut"><option value="all">Tous les statuts</option>${Object.entries(STATUTS).map(([k, v]) => `<option value="${k}" ${s.statut === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
-          <button class="btn btn-primary btn-sm" data-act="pl-add" data-day="${D.ymd(PL.date())}">${ic('plus')}Nouveau</button></div></div>
+          <button class="btn btn-primary btn-sm" data-act="pl-add" data-day="${D.ymd(PL.date())}" data-metal="chromatic">${ic('plus')}Nouveau</button></div></div>
         ${body}
         <div class="pl-legend">${Object.entries(STATUTS).map(([k, v]) => `<span><i style="background:${PL.col(k)}"></i>${v.label}</span>`).join('')}<span><i class="dv"></i>Devis</span><span><i class="cf"></i>Conflit d'horaire</span></div>
       </div>`

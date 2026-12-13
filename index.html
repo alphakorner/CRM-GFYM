@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141518">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f4f5f8">
+<meta name="color-scheme" content="light dark">
+<script>try{var p=JSON.parse(localStorage.getItem("gfym_prefs")||"{}");if(p.theme==="dark"){document.documentElement.dataset.theme="dark";document.querySelector("meta[name=theme-color]").content="#141518"}}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,8 +16,10 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/theme-light.css">
+<link rel="stylesheet" href="css/pro.css">
 <style>
-  #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0c0d10;transition:opacity .45s ease}
+  #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#f4f5f8;transition:opacity .45s ease}
   #splash.gone{opacity:0;pointer-events:none}
   #splash .m{width:min(62vw,260px);animation:sp 1.2s ease-in-out infinite alternate}
   #splash .m svg{display:block;width:100%;height:auto}
@@ -41,7 +44,10 @@
 <script src="js/planning.js" defer></script>
 <script src="js/devis.js" defer></script>
 <script src="js/equipes.js" defer></script>
+<script src="js/forms.js" defer></script>
+<script src="js/pro.js" defer></script>
 <script src="js/pdf.js" defer></script>
-<script>addEventListener('DOMContentLoaded', () => { document.getElementById('splash-logo').innerHTML = BRAND.logo(); App.boot(); });</script>
+<script src="lib/fx.bundle.js" defer></script>
+<script>addEventListener('DOMContentLoaded', () => { document.getElementById('splash-logo').innerHTML = BRAND.logo('', document.documentElement.dataset.theme === 'dark' ? '#ffffff' : '#14161a'); App.boot(); });</script>
 </body>
 </html>

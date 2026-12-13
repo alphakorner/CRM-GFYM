@@ -33,8 +33,8 @@ const Admin = {
     return {
       top: Admin.top('Vue globale', `<span class="live-tag">Temps réel</span>`),
       html: `<div class="view-inner wide">
-        <div class="page-h"><div><h1>${h < 18 ? 'Bonjour' : 'Bonsoir'} ${esc(Session.user.prenom)}</h1><p>${D.long(now)} · ${todayIvs} intervention(s) planifiée(s) aujourd'hui</p></div>
-          <button class="btn btn-primary" data-go="#/a/edit/new">${ic('plus')}Créer une intervention</button></div>
+        <div class="page-h"><div><h1 data-metal-text>${h < 18 ? 'Bonjour' : 'Bonsoir'} ${esc(Session.user.prenom)}</h1><p>${D.long(now)} · ${todayIvs} intervention(s) planifiée(s) aujourd'hui</p></div>
+          <button class="btn btn-primary" data-go="#/a/edit/new" data-metal="chromatic">${ic('plus')}Créer une intervention</button></div>
         <div class="kpis stagger">
           ${Admin.kpi('Total interventions', all.length, 'Toutes périodes', 'layers', 'var(--accent)', 'all')}
           ${Admin.kpi('En cours', enCours, 'Sur le terrain maintenant', 'van', 'var(--run)', 'en_cours')}
@@ -42,7 +42,7 @@ const Admin = {
           ${Admin.kpi('En attente de validation', attente, 'À contrôler par la direction', 'shield', 'var(--valid)', 'realisee')}
         </div>
         <div class="grid-main">
-          <div class="panel glass"><div class="panel-h"><h3>Flux des clôtures</h3><span class="live-tag">En direct</span></div>
+          <div class="panel glass"><div class="panel-h"><h3>Flux des clôtures</h3><span class="live-tag"><span data-orb="listening" data-size="20"></span>En direct</span></div>
             <div id="feed">${feed.map(iv => Admin.feedItem(iv)).join('') || '<div class="empty">Aucune clôture pour le moment.</div>'}</div>
             <button class="btn btn-ghost btn-block" data-act="af-preset" data-p="closed">Voir toutes les clôtures</button></div>
           <div>
@@ -58,7 +58,7 @@ const Admin = {
     };
   },
   kpi(label, val, sub, icon, color, preset) {
-    return `<button class="kpi glass" style="--c:${color}" data-act="af-preset" data-p="${preset}"><small>${ic(icon)}${label}</small><b>${val}</b><span>${sub}</span></button>`;
+    return `<button class="kpi glass" style="--c:${color}" data-act="af-preset" data-p="${preset}" ${preset === 'en_cours' ? 'data-beam="md" data-fx-block' : ''}><small>${ic(icon)}${label}</small><b data-metal-text>${val}</b><span>${sub}</span></button>`;
   },
   feedItem(iv) {
     const cl = iv.cloture; const u = Store.user(cl.by); const { c, st } = Fiche.ctx(iv);
@@ -103,6 +103,7 @@ const Admin = {
     return Admin.ivs().filter(iv => {
       const p = new Date(iv.planifie); const { c, st } = Fiche.ctx(iv);
       if (f.statut === 'closed') { if (!iv.cloture) return false; }
+      else if (f.statut === 'urgence') { if (!(iv.drapeaux || []).includes('urgence') || isClosed(iv)) return false; }
       else if (f.statut === 'today_closed') { if (!iv.cloture || !D.same(new Date(iv.cloture.at), now)) return false; }
       else if (f.statut !== 'all' && iv.statut !== f.statut) return false;
       if (f.periode === 'today' && !D.same(p, now)) return false;
@@ -119,15 +120,15 @@ const Admin = {
   fiches() {
     const f = App.state.af; const list = Admin.filtered();
     const villes = [...new Set(Store.data.clients.flatMap(c => c.sites.map(s => s.ville)))];
-    const chips = [['all', 'Toutes'], ['planifiee', 'Planifiées'], ['en_cours', 'En cours'], ['realisee', 'À valider'], ['cloturee', 'Clôturées'], ['closed', 'Avec clôture GPS']];
+    const chips = [['all', 'Toutes'], ['planifiee', 'Planifiées'], ['en_cours', 'En cours'], ['realisee', 'À valider'], ['cloturee', 'Clôturées'], ['closed', 'Avec clôture GPS'], ['urgence', 'Urgences']];
     const sel = (id, v, opts) => `<select class="select" data-af="${id}">${opts.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     const who = (iv) => iv.equipe.map(id => Store.user(id)).filter(Boolean).map(u => `<span class="who">${UI.av(u)}${esc(u.nom)}</span>`).join('');
     const clo = (iv) => iv.cloture ? `<span class="num" style="font-size:.85em">${D.frhm(new Date(iv.cloture.at))}</span><br><span style="font-size:.8em;color:${iv.cloture.gps === 'ok' ? 'var(--cyan)' : 'var(--danger)'}">${iv.cloture.gps === 'ok' ? fmtGps(iv.cloture.lat, iv.cloture.lng, 4) + ' (' + (iv.cloture.addr || geoAddr(iv.cloture.lat, iv.cloture.lng) || '—') + ')' : 'Sans GPS'}</span>` : '<span style="color:var(--text-3)">—</span>';
     return {
       top: Admin.top('Planning & fiches'),
       html: `<div class="view-inner wide">
-        <div class="page-h"><div><h1>Fiches d'intervention</h1><p>${list.length} fiche(s) · le crayon ✏️ permet de modifier ou rouvrir toute fiche, même clôturée</p></div>
-          <button class="btn btn-primary" data-go="#/a/edit/new">${ic('plus')}Créer une intervention</button></div>
+        <div class="page-h"><div><h1 data-metal-text>Fiches d'intervention</h1><p>${list.length} fiche(s) · le crayon ✏️ permet de modifier ou rouvrir toute fiche, même clôturée</p></div>
+          <button class="btn btn-primary" data-go="#/a/edit/new" data-metal="chromatic">${ic('plus')}Créer une intervention</button></div>
         <div style="display:flex;justify-content:flex-end;margin:-8px 0 10px"><button class="btn btn-ghost btn-sm" data-act="csv">${ic('doc')}Exporter (Excel / CSV)</button></div>
         <div class="filters">${chips.map(([k, l]) => `<button class="chip ${f.statut === k ? 'on' : ''}" data-act="af-statut" data-v="${k}">${l}</button>`).join('')}</div>
         <div class="filter-bar">
@@ -264,7 +265,7 @@ const Admin = {
     const now = new Date();
     return {
       top: Admin.top('Équipes & géolocalisation'),
-      html: `<div class="view-inner wide"><div class="page-h"><div><h1>Équipes</h1><p>${Store.ouvriers().length} techniciens · dernière position connue = lieu de la dernière clôture</p></div></div>
+      html: `<div class="view-inner wide"><div class="page-h"><div><h1 data-metal-text>Équipes</h1><p>${Store.ouvriers().length} techniciens · dernière position connue = lieu de la dernière clôture</p></div></div>
         <div class="team-grid stagger">${Store.ouvriers().map(u => {
           const mine = Admin.ivs().filter(i => i.equipe.includes(u.id)); const today = mine.filter(i => D.same(new Date(i.planifie), now));
           const last = mine.filter(i => i.cloture).sort((a, b) => new Date(b.cloture.at) - new Date(a.cloture.at))[0];
@@ -306,7 +307,7 @@ const Admin = {
   clients() {
     return {
       top: Admin.top('Clients & sites'),
-      html: `<div class="view-inner wide"><div class="page-h"><div><h1>Clients & sites</h1><p>Bailleurs, syndics et particuliers · historique par adresse et par logement</p></div><button class="btn btn-primary btn-sm" data-act="client-edit" data-id="new">${ic('plus')}Nouveau client</button></div>
+      html: `<div class="view-inner wide"><div class="page-h"><div><h1 data-metal-text>Clients & sites</h1><p>Bailleurs, syndics et particuliers · historique par adresse et par logement</p></div><button class="btn btn-primary btn-sm" data-act="client-edit" data-id="new">${ic('plus')}Nouveau client</button></div>
         <div class="stagger">${Store.data.clients.map(c => { const n = Admin.ivs().filter(i => i.clientId === c.id); return `<div class="crow">
           <button class="client-row glass" data-go="#/a/client/${c.id}"><span class="logo" style="background:${c.color}22;color:${c.color}">${esc(initials(c.nom))}</span>
             <span style="flex:1;min-width:0"><b style="display:block;font-size:1.05em">${esc(c.nom)}</b><span style="color:var(--text-3);font-size:.88em">${esc(c.type)} · ${c.sites.length} site(s) · ${n.length} intervention(s)</span></span>
@@ -318,7 +319,13 @@ const Admin = {
     return {
       top: `<div class="topbar"><button class="icon-btn" data-back aria-label="Retour">${ic('back')}</button><h2>${esc(c.nom)}</h2><a class="icon-btn" href="mailto:${esc(c.email)}" aria-label="Email">${ic('mail')}</a><button class="icon-btn edit" data-act="client-edit" data-id="${c.id}" aria-label="Modifier le client">${ic('pencil')}</button><button class="icon-btn" data-act="client-menu" data-id="${c.id}" aria-label="Plus">${ic('more')}</button></div>`,
       html: `<div class="view-inner wide">
-        <div class="profile glass"><span class="av" style="background:${c.color}22;color:${c.color}">${esc(initials(c.nom))}</span><div><h3>${esc(c.nom)}</h3><div style="color:var(--text-2)">${esc(c.type)} · ${esc(c.tel)} · ${esc(c.email)}</div></div></div>
+        <div class="profile glass"><span class="av" style="background:${c.color}22;color:${c.color}">${esc(initials(c.nom))}</span><div><h3>${esc(c.nom)}</h3><div style="color:var(--text-2)">${esc(c.type)}${c.forme ? ' · ' + esc(c.forme) : ''} · ${esc(c.tel)} · ${esc(c.email)}</div></div>${c.code ? `<span class="badge st-planifiee">${esc(c.code)}</span>` : ''}</div>
+        ${c.fiche ? `<div class="co-grid">
+          <div class="co-card glass"><h5>${ic('building')}Société</h5><dl>${[['SIRET', c.siret && Valid.fmt.siret(c.siret)], ['TVA', c.tva], ['NAF', c.naf], ['Siège', c.siege && [c.siege.adresse, `${c.siege.cp} ${c.siege.ville}`].join(', ')], ['Web', c.web]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+          <div class="co-card glass"><h5>${ic('users')}Interlocuteurs</h5>${(c.contactsPro || []).map(x => `<div class="co-ct"><b>${esc(x.civ)} ${esc(x.prenom)} ${esc(x.nom)}</b><span class="sub">${esc(x.fonction)}</span>${x.tel ? `<a href="tel:${esc(x.tel.replace(/\s/g, ''))}">${ic('phone')}${esc(x.tel)}</a>` : ''}${x.email ? `<a href="mailto:${esc(x.email)}">${ic('mail')}${esc(x.email)}</a>` : ''}</div>`).join('') || '<p class="sub">Aucun interlocuteur</p>'}</div>
+          <div class="co-card glass"><h5>${ic('euro')}Facturation</h5><dl>${[['Paiement', c.fact?.conditions], ['Mode', c.fact?.mode], ['TVA', c.fact && TVA_TAUX.find(t => t[0] === c.fact.tva)?.[1]], ['Remise', c.fact?.remise && c.fact.remise + ' %'], ['Encours max', c.fact?.encours && c.fact.encours + ' € HT'], ['IBAN', c.fact?.iban], ['Email compta', c.emailFact]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${c.fact?.bonCommande ? '<span class="badge st-en_cours">Bon de commande obligatoire</span>' : ''}${c.fact?.chorus ? ' <span class="badge st-planifiee">Chorus Pro</span>' : ''}</div>
+          ${c.notes ? `<div class="co-card glass"><h5>${ic('pencil')}Notes internes</h5><p>${esc(c.notes)}</p><span class="sub">Origine : ${esc(c.source || '—')}</span></div>` : ''}</div>`
+        : `<button class="wz-empty" data-act="client-edit" data-id="${c.id}">${ic('building')}<span><b>Compléter la fiche client</b><small>SIRET, TVA, interlocuteurs, conditions de paiement, IBAN…</small></span>${ic('right')}</button>`}
         ${c.sites.map(s => { const ivs = Admin.ivs().filter(i => i.siteId === s.id).sort((a, b) => new Date(b.planifie) - new Date(a.planifie));
           const byLg = {}; ivs.forEach(i => { const k = [i.logement?.etage, i.logement?.porte].filter(x => x && x !== '—').join(' · porte ') || 'Général'; (byLg[k] = byLg[k] || []).push(i); });
           return `<div class="site-block glass"><div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1;min-width:0"><h4>${esc(s.adresse)} — ${s.cp} ${esc(s.ville)}</h4><span style="color:var(--text-3);font-size:.88em">${esc(s.label)} · ${s.contacts.map(x => esc(x.nom) + ' ' + esc(x.tel)).join(' · ')}</span></div>
@@ -341,6 +348,7 @@ const Admin = {
           <div class="srow"><span class="si" style="color:var(--plan)">${ic('sync')}</span><span class="st"><b>Synchronisation</b><span>${API_CONFIG.baseUrl ? 'API : ' + esc(API_CONFIG.baseUrl) : 'Mode démo local — prêt à brancher une API / Supabase (js/core.js → API_CONFIG)'} · ${d.outbox.length} message(s) journalisé(s)</span></span></div>
           <div class="srow"><span class="si" style="color:var(--done)">${ic('doc')}</span><span class="st"><b>Sauvegarde JSON</b><span>Exporte toutes les fiches, équipes, clients et activités</span></span><button class="btn btn-ghost btn-sm" data-act="export">Exporter</button></div>
           <div class="srow"><span class="si" style="color:var(--run)">${ic('refresh')}</span><span class="st"><b>Données de démonstration</b><span>Remet l'application dans son état initial</span></span><button class="btn btn-ghost btn-sm" data-act="reset">Réinitialiser</button></div>
+          <div class="srow"><span class="si">${ic('eye')}</span><span class="st"><b>Thème clair</b><span>Fond blanc (sinon thème sombre)</span></span><button class="switch ${(App.prefs.theme || 'light') === 'light' ? 'on' : ''}" data-act="theme-toggle" aria-label="Thème clair"></button></div>
           <div class="srow"><span class="si">${ic('text')}</span><span class="st"><b>Grand texte</b><span>Agrandit les textes et les boutons</span></span><button class="switch ${App.prefs.text === 'xl' ? 'on' : ''}" data-act="text-size" aria-label="Grand texte"></button></div>
         </div>
         <button class="btn btn-danger btn-block btn-xl" style="margin-top:16px" data-act="logout">${ic('logout')}Déconnexion</button>

@@ -1,0 +1,10 @@
+{
+  "name": "gfym-fx-bundle",
+  "private": true,
+  "description": "Construit lib/fx.bundle.js (metal-fx, border-beam, thinking-orbs) pour l'app GFYM Terrain",
+  "scripts": {
+    "build": "esbuild fx.jsx --bundle --minify --format=iife --target=es2020 --define:process.env.NODE_ENV='\"production\"' --jsx=automatic --legal-comments=eof --outfile=../../lib/fx.bundle.js"
+  },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1", "metal-fx": "2.0.11", "border-beam": "1.4.1", "thinking-orbs": "0.3.2" },
+  "devDependencies": { "esbuild": "^0.24.0" }
+}

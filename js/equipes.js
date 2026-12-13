@@ -63,7 +63,7 @@ const Equipes = {
     const todayOf = (ids) => Store.data.interventions.filter(i => D.same(new Date(i.planifie), now) && i.equipe.some(e => ids.includes(e))).length;
     return {
       top: Admin.top('Équipes & réglages'),
-      html: `<div class="view-inner wide"><div class="page-h"><div><h1>Équipes</h1><p>${teams.length} équipe(s) · ${Store.ouvriers().length} techniciens · tout se règle ici et se synchronise en direct</p></div>
+      html: `<div class="view-inner wide"><div class="page-h"><div><h1 data-metal-text>Équipes</h1><p>${teams.length} équipe(s) · ${Store.ouvriers().length} techniciens · tout se règle ici et se synchronise en direct</p></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="team-edit" data-id="new">${ic('plus')}Équipe</button><button class="btn btn-primary btn-sm" data-act="staff-edit" data-id="new">${ic('plus')}Employé</button></div></div>
         <div class="team-grid stagger">${teams.map(t => { const m = Equipes.metier(t.metier), mem = t.members.map(x => Store.user(x)).filter(Boolean);
           return `<div class="eq-card glass" style="--c:${t.color}"><header>${m ? `<img src="${m.img}" alt="" width="46" height="46">` : ''}<div style="flex:1;min-width:0"><b>${esc(t.nom)}</b><span class="sub">${m ? esc(m.label) : 'Polyvalente'} · ${mem.length} membre(s) · ${todayOf(t.members)} RDV aujourd'hui</span></div>
@@ -99,7 +99,8 @@ const Equipes = {
           ${f('Prénom', `<input class="input" id="rg-prenom" value="${esc(u.prenom)}">`)}${f('Nom', `<input class="input" id="rg-nom" value="${esc(u.nom.replace(u.prenom, '').trim())}">`)}
           ${f('Téléphone', `<input class="input" id="rg-tel" type="tel" value="${esc(u.tel || '')}">`)}${f('Email (identifiant)', `<input class="input" id="rg-mail" type="email" value="${esc(u.email)}">`)}
           ${f('Véhicule', `<input class="input" id="rg-veh" value="${esc(u.vehicule || '')}" placeholder="Ex : Renault Trafic · AB-123-CD">`, 'full')}</div>
-          <button class="btn btn-primary btn-block" data-act="rg-save" data-u="${u.id}">${ic('check')}Enregistrer l'identité</button></div>
+          <div class="grid-2"><button class="btn btn-ghost" data-act="staff-dossier" data-u="${u.id}">${ic('folder')}Dossier complet</button><button class="btn btn-primary" data-act="rg-save" data-u="${u.id}">${ic('check')}Enregistrer</button></div>
+          ${Equipes.dossierCard(u)}</div>
 
         <div class="section-t">Horaires de travail</div>
         <div class="glass card rg-list">${JOURS_ORDRE.map(d => { const h = r.horaires[d];
@@ -121,6 +122,17 @@ const Equipes = {
         <button class="btn btn-danger btn-block" style="margin-top:16px" data-act="staff-del" data-u="${u.id}">${ic('trash')}Supprimer cet employé</button>
         </div></div></div>`
     };
+  },
+
+  /* Résumé du dossier salarié (contrat, habilitations, urgence) avec alertes d'échéance */
+  dossierCard(u) {
+    const d = u.dossier; if (!d) return `<button class="wz-empty" data-act="staff-dossier" data-u="${u.id}">${ic('folder')}<span><b>Compléter le dossier salarié</b><small>Contrat, habilitations, visite médicale, contact d'urgence…</small></span>${ic('right')}</button>`;
+    const soon = (x) => x && (new Date(x) - new Date()) / 864e5 < 60, past = (x) => x && new Date(x) < new Date();
+    const tag = (x, l) => !x ? '' : `<span class="badge ${past(x) ? 'st-urgent' : soon(x) ? 'st-en_cours' : 'st-realisee'}">${l} · ${D.fr(new Date(x))}</span>`;
+    return `<div class="dz-card"><div class="dz-row"><span class="sub">Matricule</span><b class="num">${esc(d.matricule || '—')}</b></div><div class="dz-row"><span class="sub">Contrat</span><b>${esc(d.contrat || '—')} · ${esc(d.qualif || '')}</b></div>
+      <div class="dz-row"><span class="sub">Poste</span><b>${esc(d.poste || '—')}</b></div>${d.habil?.length ? `<div class="dz-row"><span class="sub">Habilitations</span><span class="dz-tags">${d.habil.map(h => `<i>${esc(h)}</i>`).join('')}</span></div>` : ''}
+      ${d.urgNom ? `<div class="dz-row"><span class="sub">Urgence</span><b>${esc(d.urgNom)} · <a href="tel:${esc(d.urgTel)}">${esc(d.urgTel)}</a></b></div>` : ''}
+      <div class="dz-alerts">${tag(d.fin, 'Fin de contrat')}${tag(d.habilFin, 'Habilitations')}${tag(d.visiteNext, 'Visite médicale')}</div></div>`;
   },
 
   /* ── Formulaires ────────────────────────────────────────────────── */

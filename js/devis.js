@@ -34,7 +34,7 @@ const Devis = {
     const mat = (src?.materiel || []).filter(m => m.nom).map(m => `${m.q || 1} × ${esc(m.nom)}`).join(' · ');
     const ph = (src?.photos?.length || 0) + (src?.photosAvant?.length || 0);
     const when = iv.cloture ? D.frhm(new Date(iv.cloture.at)) : iv.debut ? D.frhm(new Date(iv.debut)) : D.frhm(new Date(iv.planifie));
-    return `<article class="dv-card glass" style="--c:${E.c}">
+    return `<article class="dv-card glass" style="--c:${E.c}" ${live ? 'data-beam="md" data-fx-block' : ''}>
       <header><div><small class="num">${esc(iv.numero)}${d.ref ? ' · ' + esc(d.ref) : ''}</small><h3>${esc(c.nom)} — ${esc(st.ville)}</h3><span class="sub">${esc(st.adresse)} · ${esc(iv.categorie)}</span></div>
         <div class="dv-st"><span class="dv-badge" style="--c:${E.c}">${live ? '<i class="live"></i>' : ''}${E.label}</span>${d.montant ? `<b class="num">${euro(Devis.ttc(d))} TTC</b>` : ''}</div></header>
       <div class="dv-tech">${t ? UI.av(t) : ''}<div><b>${t ? esc(t.nom) : '—'}</b> <span class="sub">${t?.metier ? '· ' + esc(t.metier) : ''}</span>
@@ -42,7 +42,7 @@ const Devis = {
       ${Devis.note(iv) ? `<p class="dv-note">${ic('flag')}<span>${esc(Devis.note(iv))}</span></p>` : '<p class="dv-note mut">Aucune précision du technicien.</p>'}
       ${src?.travaux ? `<p class="dv-trav"><b>Travaux constatés :</b> ${esc(src.travaux.length > 200 ? src.travaux.slice(0, 200) + '…' : src.travaux)}</p>` : ''}
       ${mat ? `<p class="dv-trav"><b>Matériel noté :</b> ${mat}</p>` : ''}
-      <footer><button class="btn btn-primary btn-sm" data-act="devis-open" data-id="${iv.id}">${ic('pencil')}Gérer le devis</button>
+      <footer><button class="btn btn-primary btn-sm" data-act="devis-open" data-id="${iv.id}" ${Devis.rank(iv) === 0 ? 'data-metal="chromatic"' : ''}>${ic('pencil')}Gérer le devis</button>
         <button class="btn btn-ghost btn-sm" data-act="devis-agenda" data-id="${iv.id}">${ic('calendar')}Dans l'agenda</button>
         <button class="btn btn-ghost btn-sm" data-go="#/a/fiche/${iv.id}">${ic('eye')}Fiche</button></footer></article>`;
   },
@@ -54,7 +54,7 @@ const Devis = {
     const total = all.filter(i => ['envoye', 'accepte'].includes(Devis.get(i).etat)).reduce((t, i) => t + Devis.ttc(Devis.get(i)), 0);
     return {
       top: Admin.top('Devis'),
-      html: `<div class="view-inner wide"><div class="page-h"><div><h1>Devis</h1><p>Remontés automatiquement depuis les fiches des techniciens · ceux déjà en cours en premier</p></div></div>
+      html: `<div class="view-inner wide"><div class="page-h"><div><h1 data-metal-text>Devis</h1><p>Remontés automatiquement depuis les fiches des techniciens · ceux déjà en cours en premier</p></div></div>
         <div class="kpis stagger">${Admin.kpi('À traiter', Devis.actifs().length, 'À chiffrer ou en rédaction', 'flag', 'var(--run)', null).replace('data-act="af-preset"', 'data-act="dv-f" data-v="actifs"')}
           ${Admin.kpi('Envoyés', cnt('envoye'), 'En attente du client', 'mail', 'var(--valid)', null).replace('data-act="af-preset"', 'data-act="dv-f" data-v="envoye"')}
           ${Admin.kpi('Acceptés', cnt('accepte'), 'À planifier en travaux', 'check', 'var(--done)', null).replace('data-act="af-preset"', 'data-act="dv-f" data-v="accepte"')}
@@ -83,13 +83,13 @@ const Devis = {
     const nVal = all.filter(i => i.statut === 'realisee').length, nRun = all.filter(i => i.statut === 'en_cours').length;
     const nUrg = all.filter(i => (i.drapeaux || []).includes('urgence') && !isClosed(i)).length, nDv = Devis.actifs().length;
     const today = all.filter(i => D.same(new Date(i.planifie), new Date())).length;
-    const tile = (go, icon, label, n, color) => `<button class="mn-tile" data-go="${go}" data-act="mn-close" style="--c:${color}">${n ? `<b class="mn-n">${n}</b>` : ''}<span class="mn-i">${ic(icon)}</span><span>${label}</span></button>`;
+    const tile = (go, icon, label, n, color, p = '') => `<button class="mn-tile" data-go="${go}" ${p ? `data-p="${p}"` : ''} data-act="mn-close" style="--c:${color}">${n ? `<b class="mn-n">${n}</b>` : ''}<span class="mn-i">${ic(icon)}</span><span>${label}</span></button>`;
     const pend = Sync.pending(), mode = API_CONFIG.baseUrl ? 'Supabase / API' : 'Local (démo)';
     UI.sheet(`<div class="mn"><div class="mn-h">${BRAND.mark('mn-logo')}<div><b>Raccourcis</b><small>Tout GFYM en un clic</small></div></div>
       <div class="mn-grid">
         ${tile('#/a/planning', 'calendar', 'Planning', today, 'var(--brand-blue)')}${tile('#/a/devis', 'flag', 'Devis en cours', nDv, 'var(--brand-yellow)')}
-        ${tile('#/a/fiches', 'shield', 'À valider', nVal, 'var(--done)')}${tile('#/a/fiches', 'van', 'En direct', nRun, 'var(--run)')}
-        ${tile('#/a/fiches', 'alert', 'Urgences', nUrg, 'var(--danger)')}${tile('#/a/edit/new', 'plus', 'Nouvelle fiche', 0, 'var(--brand-magenta)')}
+        ${tile('#/a/fiches', 'shield', 'À valider', nVal, 'var(--done)', 'realisee')}${tile('#/a/fiches', 'van', 'En direct', nRun, 'var(--run)', 'en_cours')}
+        ${tile('#/a/fiches', 'alert', 'Urgences', nUrg, 'var(--danger)', 'urgence')}${tile('#/a/edit/new', 'plus', 'Nouvelle fiche', 0, 'var(--brand-magenta)')}
         ${tile('#/a/equipes', 'users', 'Équipes', 0, 'var(--brand-green)')}${tile('#/a/clients', 'building', 'Clients', 0, 'var(--valid)')}
       </div>
       <div class="mn-list">
@@ -98,7 +98,7 @@ const Devis = {
         <button class="menu-item" data-act="csv">${ic('pdf')}<span>Exporter les fiches (Excel / CSV)</span></button>
         <button class="menu-item" data-go="#/a/compte" data-act="mn-close">${ic('user')}<span>Mon compte & sauvegarde</span></button>
       </div>
-      <div class="mn-sync"><span class="si" style="color:${navigator.onLine ? 'var(--done)' : 'var(--run)'}">${ic('sync')}</span><span class="st"><b>${navigator.onLine ? 'Synchronisé en direct' : 'Hors ligne'}</b><span>${mode} · ${pend ? pend + ' envoi(s) en attente' : 'tout est à jour'}${Store.data.updatedAt ? ' · ' + D.ago(new Date(Store.data.updatedAt)) : ''}</span></span>
+      <div class="mn-sync"><span class="si"><span data-orb="${pend ? 'connecting' : 'breathing'}" data-size="32">${ic('sync')}</span></span><span class="st"><b>${navigator.onLine ? 'Synchronisé en direct' : 'Hors ligne'}</b><span>${mode} · ${pend ? pend + ' envoi(s) en attente' : 'tout est à jour'}${Store.data.updatedAt ? ' · ' + D.ago(new Date(Store.data.updatedAt)) : ''}</span></span>
         <button class="btn btn-ghost btn-sm" data-act="mn-sync">Synchroniser</button></div></div>`);
   }
 };
@@ -107,7 +107,14 @@ Admin.devis = () => Devis.screen();
 
 Object.assign(App.actions, {
   'admin-menu'() { Devis.menu(); },
-  'mn-close'() { UI.closeSheet(true); },
+  /* Tuile ou ligne du menu : ferme la fenêtre puis ouvre la destination (avec filtre éventuel) */
+  'mn-close'(el) {
+    UI.closeSheet(true);
+    const go = el?.dataset?.go; if (!go) return;
+    if (el.dataset.p) return App.actions['af-preset'](el);
+    if (go === '#/a/edit/new') App.state.prefill = null;
+    App.go(go);
+  },
   'mn-client'() { CRM.clientForm('new'); },
   'mn-staff'() { Equipes.staffForm('new'); },
   'mn-sync'() { Sync.flush(); Store.load(); App.render(true); UI.toast('ok', 'Synchronisation effectuée', Sync.pending() ? Sync.pending() + ' envoi(s) restent en attente' : 'Tout est à jour'); Devis.menu(); },

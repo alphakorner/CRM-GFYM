@@ -31,7 +31,7 @@ const Ouvrier = {
     const card = (iv) => {
       const { c, st } = Fiche.ctx(iv); const p = new Date(iv.planifie); const e = Fiche.plannedEnd(iv);
       const nC = (st.contacts || []).length;
-      return `<button class="icard glass ${isClosed(iv) ? 'locked' : ''}" data-go="#/fiche/${iv.id}" aria-label="Ouvrir ${esc(iv.numero)}">
+      return `<button class="icard glass ${isClosed(iv) ? 'locked' : ''}" data-go="#/fiche/${iv.id}" aria-label="Ouvrir ${esc(iv.numero)}" ${iv.statut === 'en_cours' ? 'data-beam="md" data-fx-block' : ''}>
         <span class="bar bar-${iv.statut}"></span>
         <span class="body">
           <span class="cat" style="display:block">${esc(iv.categorie)}</span>
@@ -50,6 +50,7 @@ const Ouvrier = {
           <div class="month"><button class="icon-btn" data-act="month" data-d="-1" aria-label="Mois précédent">${ic('left')}</button><b>${MOIS[sel.getMonth()]}</b><button class="icon-btn" data-act="month" data-d="1" aria-label="Mois suivant">${ic('right')}</button></div>
           <button class="icon-btn" data-act="refresh" aria-label="Actualiser">${ic('refresh')}</button>
           <button class="icon-btn" data-act="plan-more" aria-label="Options">${ic('more')}</button>
+          ${Accounts.btn()}
         </div>
         <div class="week" id="week">${days.map(d => { const n = Ouvrier.dayIvs(d); return `<button class="day ${D.same(d, sel) ? 'on' : ''} ${D.same(d, today) ? 'today' : ''}" data-act="day" data-d="${D.ymd(d)}" aria-label="${D.long(d)}">
             <small>${JOURS_C[d.getDay()]}</small><b>${d.getDate()}</b><span class="dots">${n.slice(0, 3).map(() => '<i></i>').join('')}</span></button>`; }).join('')}</div>`,
@@ -79,7 +80,7 @@ const Ouvrier = {
           ? `${iv.enRoute ? `<div class="ro-banner edit" style="margin:0">${ic('van')}<span>En route depuis ${D.hm(new Date(iv.enRoute))} — client prévenu</span></div>` : `<button class="btn btn-ghost btn-block" data-act="enroute" data-id="${iv.id}">${ic('van')}JE PARS — prévenir le client</button>`}
              <button class="btn btn-primary btn-xl btn-block" data-act="start" data-id="${iv.id}">${ic('play')}DÉMARRER L'INTERVENTION</button>
              <button class="btn btn-ghost btn-block" data-go="#/cr/${iv.id}">${ic('doc')}Remplir le compte rendu</button>`
-          : `<button class="btn btn-success btn-xl btn-block" data-go="#/cr/${iv.id}">${ic('check')}COMPTE RENDU & CLÔTURE</button>`;
+          : `<button class="btn btn-success btn-xl btn-block" data-go="#/cr/${iv.id}" data-metal="silver" data-fx-block>${ic('check')}COMPTE RENDU & CLÔTURE</button>`;
     return {
       top: `<div class="topbar">
           <button class="icon-btn" data-back aria-label="Retour">${ic('back')}</button><h2>Détails</h2>
@@ -165,7 +166,7 @@ const Ouvrier = {
             <input class="input" inputmode="decimal" data-cr="heures" value="${String(d.heures).replace('.', ',')}" aria-label="Heures">
             <button class="icon-btn" data-act="cr-h" data-v="0.5" aria-label="Plus une demi-heure">${ic('plus')}</button></div>
           <p style="color:var(--text-3);font-size:.82em;margin-top:8px">Durée prévue : ${D.dur(iv.dureePrevue)}${iv.debut ? ` · démarrée à ${D.hm(new Date(iv.debut))}` : ''}</p></div>
-        <div class="sticky-actions"><button class="btn btn-success btn-xl btn-block" data-act="close-iv" data-id="${iv.id}">${ic('lock')}CLÔTURER L'INTERVENTION</button>
+        <div class="sticky-actions"><button class="btn btn-success btn-xl btn-block" data-act="close-iv" data-id="${iv.id}" data-metal="silver" data-fx-block>${ic('lock')}CLÔTURER L'INTERVENTION</button>
           <span style="text-align:center;color:var(--text-3);font-size:.8em">${ic('gps').replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px"')} Votre position sera demandée et transmise au siège</span></div>
       </div>`
     };
@@ -212,6 +213,7 @@ const Ouvrier = {
           <div class="srow"><span class="si" style="color:var(--cyan)">${ic('gps')}</span><span class="st"><b>Géolocalisation</b><span><i class="dot ${geoTxt[0]}"></i>${geoTxt[1]}${last ? `<br>Dernière position :<br>${geoTag(last.lat, last.lng, { by: u.id, acc: last.acc })}` : ''}</span></span><button class="btn btn-ghost btn-sm" data-act="geo-test">Tester</button></div>
           <div class="srow"><span class="si" style="color:${online ? 'var(--done)' : 'var(--run)'}">${ic('wifi')}</span><span class="st"><b>${online ? 'En ligne' : 'Hors ligne'}</b><span>${online ? 'Les clôtures partent immédiatement au siège.' : 'Vos fiches sont gardées sur le téléphone et partiront au retour du réseau.'}</span></span></div>
           <div class="srow"><span class="si" style="color:var(--plan)">${ic('sync')}</span><span class="st"><b>Synchronisation</b><span>${pend ? `${pend} envoi(s) en attente` : 'Tout est transmis au siège'}${Store.data.updatedAt ? ` · ${D.ago(new Date(Store.data.updatedAt))}` : ''}</span></span><button class="btn btn-ghost btn-sm" data-act="sync">Synchroniser</button></div>
+          <div class="srow"><span class="si">${ic('eye')}</span><span class="st"><b>Thème clair</b><span>Fond blanc (sinon thème sombre)</span></span><button class="switch ${(App.prefs.theme || 'light') === 'light' ? 'on' : ''}" data-act="theme-toggle" aria-label="Thème clair"></button></div>
           <div class="srow"><span class="si">${ic('text')}</span><span class="st"><b>Grand texte</b><span>Agrandit les textes et les boutons</span></span><button class="switch ${App.prefs.text === 'xl' ? 'on' : ''}" data-act="text-size" aria-label="Grand texte"></button></div>
           ${App.installEvt ? `<div class="srow"><span class="si" style="color:var(--accent-2)">${ic('plus')}</span><span class="st"><b>Installer l'application</b><span>Ajoute GFYM sur l'écran d'accueil</span></span><button class="btn btn-primary btn-sm" data-act="install">Installer</button></div>` : ''}
         </div>
@@ -336,6 +338,7 @@ Object.assign(App.actions, {
     catch (e) { App.state.geoPerm = await Geo.permission(); App.render(true); UI.toast('err', 'Position indisponible', Geo.errText(e), 7000); }
   },
   async sync() { await Sync.flush(); App.render(true); UI.toast('ok', 'Synchronisation terminée', Sync.pending() ? `${Sync.pending()} en attente` : 'Tout est transmis'); },
+  'theme-toggle'() { App.prefs.theme = (App.prefs.theme || 'light') === 'light' ? 'dark' : 'light'; App.savePrefs(); App.render(true); window.FX?.retheme(); },
   'text-size'() { App.prefs.text = App.prefs.text === 'xl' ? '' : 'xl'; App.savePrefs(); App.render(true); },
   async install() { if (!App.installEvt) return; App.installEvt.prompt(); await App.installEvt.userChoice; App.installEvt = null; App.render(true); }
 });
@@ -393,7 +396,7 @@ const Closure = {
       return;
     }
     const { c, st } = Fiche.ctx(iv);
-    const sh = UI.sheet(`<div class="geo"><div class="radar" id="radar">${ic('gps')}</div>
+    const sh = UI.sheet(`<div class="geo"><div class="radar" id="radar"><span data-orb="searching" data-size="64">${ic('gps')}</span></div>
       <h3>Clôturer l'intervention ${esc(iv.numero)} ?</h3>
       <p class="sub" id="geo-msg">${esc(c.nom)} — ${esc(st.adresse)}, ${esc(st.ville)}<br>Votre position GPS va être demandée puis transmise au siège avec le compte rendu. <b>La fiche sera ensuite verrouillée.</b></p>
       <div id="geo-res"></div>
@@ -422,7 +425,7 @@ const Closure = {
       await Closure.finish(iv, pos, null, addr, dist);
     } catch (e) {
       Closure._lastErr = e; radar.className = 'radar err';
-      msg.innerHTML = `<b style="color:#ffb4b4">Position non obtenue</b><br>${esc(Geo.errText(e))}`;
+      msg.innerHTML = `<b style="color:var(--danger)">Position non obtenue</b><br>${esc(Geo.errText(e))}`;
       btns.innerHTML = `<button class="btn btn-ghost" data-g="nogps">Sans position</button><button class="btn btn-primary" data-g="go">${ic('refresh')}Réessayer</button>`;
     }
   },
@@ -446,7 +449,7 @@ const Closure = {
     App.state.lastClosed = iv.id;
     // Écran de succès
     UI.sheet(`<div class="geo"><svg class="success-check" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50"/><path d="M33 57l15 15 30-32"/></svg>
-      <h3>Intervention clôturée</h3><p class="sub">Transmise au siège le ${D.frhms(now)}${pos ? `<br>${geoTag(pos.lat, pos.lng, { by: u.id, addr: addr, acc: pos.acc, dec: 5 })}` : '<br><b style="color:#ffb4b4">Sans position GPS</b>'}</p>
+      <h3>Intervention clôturée</h3><p class="sub">Transmise au siège le ${D.frhms(now)}${pos ? `<br>${geoTag(pos.lat, pos.lng, { by: u.id, addr: addr, acc: pos.acc, dec: 5 })}` : '<br><b style="color:var(--danger)">Sans position GPS</b>'}</p>
       <div class="ro-banner" style="text-align:left">${ic('lock')}<span>La fiche est maintenant verrouillée (lecture seule).</span></div>
       <button class="btn btn-ghost btn-block" data-r="mail" style="margin-bottom:10px">${ic('send')}Envoyer le rapport au client</button>
       <div class="grid-2"><button class="btn btn-ghost" data-r="pdf">${ic('pdf')}PDF</button><button class="btn btn-primary" data-r="plan">Retour au planning</button></div></div>`, { onClose: () => App.go('#/planning', true) })
