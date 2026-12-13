@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GFYM Terrain">
+<meta name="description" content="GFYM Terrain — gestion des interventions terrain et suivi de chantier (dépannage, maintenance, sanitaire, tous corps d'état — Alsace).">
+<title>GFYM Terrain</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#05070d;transition:opacity .45s ease}
+  #splash.gone{opacity:0;pointer-events:none}
+  #splash .m{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;background:conic-gradient(from 210deg,#ff7a1a,#ffb36b,#ff7a1a 60%,#c44d00);box-shadow:0 20px 50px -12px rgba(255,122,26,.7);animation:sp 1.2s ease-in-out infinite alternate}
+  #splash .m svg{width:46px;height:46px;color:#1b0b00}
+  @keyframes sp{to{transform:scale(1.06)}}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<div id="splash" aria-hidden="true"><div class="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5a8 8 0 0 1 16 0"/><path d="M10 7.8V11M14 7.8V11"/><path d="M10 7.8a8 8 0 0 1 4 0"/><rect x="2" y="15.5" width="20" height="3.5" rx="1.75"/></svg></div></div>
+<main id="app"></main>
+<noscript><p style="padding:24px;color:#fff">GFYM Terrain nécessite JavaScript.</p></noscript>
+<script src="lib/jspdf.umd.min.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/seed.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/fiche.js" defer></script>
+<script src="js/ouvrier.js" defer></script>
+<script src="js/admin.js" defer></script>
+<script src="js/pdf.js" defer></script>
+<script>addEventListener('DOMContentLoaded', () => App.boot());</script>
+</body>
+</html>
