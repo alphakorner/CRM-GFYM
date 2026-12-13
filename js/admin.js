@@ -67,7 +67,7 @@ const Admin = {
         <div class="www">
           <div><i>Qui</i><span>${esc(cl.byName)} · <span class="num">${esc(cl.byCode.split('_')[0])}</span></span></div>
           <div><i>Quand</i><span class="num">${D.fr(new Date(cl.at))} ${D.hms(new Date(cl.at))}</span><span style="color:var(--text-3)">· ${D.ago(new Date(cl.at))}</span></div>
-          <div><i>Où</i>${cl.gps === 'ok' ? `<span class="gps">${fmtGps(cl.lat, cl.lng, 5)}</span><span style="color:var(--text-3)">±${Math.round(cl.acc)} m · ${fmtDist(cl.dist)} du site</span>` : '<span style="color:var(--danger);font-weight:700">Position non transmise</span>'}</div>
+          <div><i>Où</i>${cl.gps === 'ok' ? `<span>${geoTag(cl.lat, cl.lng, { by: cl.by, who: cl.byName, addr: cl.addr, acc: cl.acc })}<br><span style="color:var(--text-3)">${fmtDist(cl.dist)} du site</span></span>` : '<span style="color:var(--danger);font-weight:700">Position non transmise</span>'}</div>
         </div></div></button>`;
   },
   /* Carte vectorielle hors-ligne (Bas-Rhin) */
@@ -122,7 +122,7 @@ const Admin = {
     const chips = [['all', 'Toutes'], ['planifiee', 'Planifiées'], ['en_cours', 'En cours'], ['realisee', 'À valider'], ['cloturee', 'Clôturées'], ['closed', 'Avec clôture GPS']];
     const sel = (id, v, opts) => `<select class="select" data-af="${id}">${opts.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     const who = (iv) => iv.equipe.map(id => Store.user(id)).filter(Boolean).map(u => `<span class="who">${UI.av(u)}${esc(u.nom)}</span>`).join('');
-    const clo = (iv) => iv.cloture ? `<span class="num" style="font-size:.85em">${D.frhm(new Date(iv.cloture.at))}</span><br><span style="font-size:.8em;color:${iv.cloture.gps === 'ok' ? 'var(--cyan)' : 'var(--danger)'}">${iv.cloture.gps === 'ok' ? '📍 ' + fmtGps(iv.cloture.lat, iv.cloture.lng, 4) : 'Sans GPS'}</span>` : '<span style="color:var(--text-3)">—</span>';
+    const clo = (iv) => iv.cloture ? `<span class="num" style="font-size:.85em">${D.frhm(new Date(iv.cloture.at))}</span><br><span style="font-size:.8em;color:${iv.cloture.gps === 'ok' ? 'var(--cyan)' : 'var(--danger)'}">${iv.cloture.gps === 'ok' ? fmtGps(iv.cloture.lat, iv.cloture.lng, 4) + ' (' + (iv.cloture.addr || geoAddr(iv.cloture.lat, iv.cloture.lng) || '—') + ')' : 'Sans GPS'}</span>` : '<span style="color:var(--text-3)">—</span>';
     return {
       top: Admin.top('Planning & fiches'),
       html: `<div class="view-inner wide">
@@ -149,7 +149,7 @@ const Admin = {
             <div class="f1"><div class="l1">${badge(iv.statut)}<span class="idtag">${esc(iv.numero)}</span></div>
               <b>${esc(c.nom)} — ${esc(st.ville)}</b><div class="sub">${esc(st.adresse)} · ${esc(iv.categorie)}</div>
               <div class="sub num">${D.frhm(new Date(iv.planifie))} · ${iv.equipe.map(id => esc(Store.user(id)?.nom)).join(', ')}</div>
-              ${iv.cloture ? `<div class="sub" style="color:${iv.cloture.gps === 'ok' ? 'var(--cyan)' : 'var(--danger)'}">Clôturée ${D.frhm(new Date(iv.cloture.at))} · ${iv.cloture.gps === 'ok' ? fmtGps(iv.cloture.lat, iv.cloture.lng, 4) : 'sans GPS'}</div>` : ''}</div>
+              ${iv.cloture ? `<div class="sub" style="color:${iv.cloture.gps === 'ok' ? 'var(--cyan)' : 'var(--danger)'}">Clôturée ${D.frhm(new Date(iv.cloture.at))} · ${iv.cloture.gps === 'ok' ? fmtGps(iv.cloture.lat, iv.cloture.lng, 4) + (iv.cloture.addr ? ' (' + esc(iv.cloture.addr) + ')' : '') : 'sans GPS'}</div>` : ''}</div>
             <button class="icon-btn edit" data-go="#/a/edit/${iv.id}" aria-label="Modifier ${esc(iv.numero)}">${ic('pencil')}</button></div>`; }).join('') || `<div class="empty">${ic('search')}<b>Aucune fiche</b>Modifiez les filtres.</div>`}</div>
       </div>`,
       fab: `<button class="btn btn-primary fab" data-go="#/a/edit/new">${ic('plus')}Créer</button>`
@@ -271,7 +271,7 @@ const Admin = {
           const run = mine.find(i => i.statut === 'en_cours');
           return `<button class="tcard glass" data-go="#/a/equipe/${u.id}"><div class="top">${UI.av(u)}<div style="flex:1;min-width:0"><b style="font-size:1.08em">${esc(u.nom)}</b><div class="num" style="color:var(--text-3);font-size:.82em">${esc(u.code)}</div><div style="color:var(--text-2);font-size:.86em">${esc(u.metier)}</div></div>${run ? '<span class="badge st-en_cours">Sur site</span>' : ''}</div>
             <div class="mini-stats"><div><b>${today.length}</b><small>Aujourd'hui</small></div><div><b>${today.filter(isClosed).length}</b><small>Clôturées</small></div><div><b>${mine.filter(i => i.cloture).length}</b><small>Total clôt.</small></div></div>
-            <div class="last">${ic('pin')}<span>${last ? `Dernière clôture ${D.ago(new Date(last.cloture.at))} — ${esc(Fiche.ctx(last).st.ville)}<br>${last.cloture.gps === 'ok' ? `<span class="num" style="color:var(--cyan)">${fmtGps(last.cloture.lat, last.cloture.lng, 5)}</span>` : '<span style="color:var(--danger)">sans position GPS</span>'}` : 'Aucune clôture'}</span></div></button>`;
+            <div class="last">${ic('pin')}<span>${last ? `Dernière clôture ${D.ago(new Date(last.cloture.at))} — ${esc(Fiche.ctx(last).st.ville)}<br>${last.cloture.gps === 'ok' ? `${geoTag(last.cloture.lat, last.cloture.lng, { by: last.cloture.by, who: last.cloture.byName, addr: last.cloture.addr, compact: true })}` : '<span style="color:var(--danger)">sans position GPS</span>'}` : 'Aucune clôture'}</span></div></button>`;
         }).join('')}</div></div>`
     };
   },
@@ -291,10 +291,10 @@ const Admin = {
         ${today.map(iv => { const { c, st } = Fiche.ctx(iv); return `<button class="acard glass s-${iv.statut}" data-go="#/a/fiche/${iv.id}"><div class="f1"><div class="l1">${badge(iv.statut)}<span class="idtag">${D.hm(new Date(iv.planifie))}</span></div><b>${esc(c.nom)} — ${esc(st.ville)}</b><div class="sub">${esc(st.adresse)} · ${esc(iv.categorie)}</div></div></button>`; }).join('') || '<p style="color:var(--text-3)">Aucune intervention aujourd\'hui.</p>'}
         <div class="section-t">Historique des clôtures</div>
         <div class="glass card" style="padding:6px 16px">${hist.map(iv => `<button class="lg" style="width:100%;text-align:left" data-go="#/a/fiche/${iv.id}"><span style="flex:1;min-width:0"><b class="num">${esc(iv.numero)}</b> · ${esc(Fiche.ctx(iv).c.nom)}<br><span style="color:var(--text-3);font-size:.86em" class="num">${D.frhms(new Date(iv.cloture.at))}</span></span>
-          <span style="text-align:right;font-size:.85em">${iv.cloture.gps === 'ok' ? `<span class="num" style="color:var(--cyan)">${fmtGps(iv.cloture.lat, iv.cloture.lng, 4)}</span><br><span style="color:var(--text-3)">${fmtDist(iv.cloture.dist)} du site</span>` : '<span style="color:var(--danger);font-weight:700">Sans GPS</span>'}</span></button>`).join('') || '<p style="color:var(--text-3);padding:10px 0">Aucune clôture.</p>'}</div>
+          <span style="text-align:right;font-size:.85em">${iv.cloture.gps === 'ok' ? `${geoTag(iv.cloture.lat, iv.cloture.lng, { by: iv.cloture.by, who: iv.cloture.byName, addr: iv.cloture.addr, compact: true })}<br><span style="color:var(--text-3)">${fmtDist(iv.cloture.dist)} du site</span>` : '<span style="color:var(--danger);font-weight:700">Sans GPS</span>'}</span></button>`).join('') || '<p style="color:var(--text-3);padding:10px 0">Aucune clôture.</p>'}</div>
         </div><div>
         <div class="panel glass" style="margin-bottom:14px"><div class="panel-h"><h3>Dernière position (lieu de clôture)</h3></div>
-          ${last ? `<div class="tbox"><small>${D.frhms(new Date(last.cloture.at))} · ${esc(last.numero)}</small><div class="gps">${last.cloture.lat.toFixed(6)}, ${last.cloture.lng.toFixed(6)}</div><div style="color:var(--text-2);font-size:.86em;margin-top:4px">± ${Math.round(last.cloture.acc)} m${last.cloture.addr ? ' · ≈ ' + esc(last.cloture.addr) : ''}</div>
+          ${last ? `<div class="tbox"><small>${D.frhms(new Date(last.cloture.at))} · ${esc(last.numero)}</small>${geoTag(last.cloture.lat, last.cloture.lng, { by: last.cloture.by, who: last.cloture.byName, addr: last.cloture.addr, acc: last.cloture.acc, dec: 5 })}
             <a class="btn btn-primary btn-block" style="margin-top:12px" href="${mapsUrl(last.cloture.lat, last.cloture.lng)}" target="_blank" rel="noopener">${ic('pin')}Voir sur la carte</a></div>` : '<p style="color:var(--text-3)">Aucune position enregistrée.</p>'}</div>
         <div class="panel glass"><div class="panel-h"><h3>Activités déclarées</h3></div>
           ${acts.map(a => { const t = ACT_TYPES[a.type]; return `<div class="lg"><span class="ai" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:${t.bg};color:${t.c}">${ic(t.ic).replace('<svg', '<svg width="18" height="18"')}</span><span style="flex:1;min-width:0"><b>${t.label}</b><br><span style="color:var(--text-3);font-size:.85em">${esc(a.note || '')}</span></span><span class="num" style="font-size:.85em;text-align:right">${D.fr(new Date(a.debut))}<br>${D.hm(new Date(a.debut))}–${a.fin ? D.hm(new Date(a.fin)) : '…'}</span></div>`; }).join('') || '<p style="color:var(--text-3)">Aucune activité.</p>'}</div>

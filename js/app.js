@@ -86,7 +86,7 @@ const App = {
       const r = this.route?.name;
       if (evt.type === 'closure' && Session.isAdmin()) {
         this.state.freshId = evt.payload?.intervention;
-        UI.toast('ok', 'Nouvelle clôture reçue', `${evt.payload?.numero} · ${evt.payload?.qui?.nom} · ${evt.payload?.ou ? fmtGps(evt.payload.ou.lat, evt.payload.ou.lng, 4) : 'sans GPS'}`, 6000);
+        UI.toast('ok', 'Nouvelle clôture reçue', `${evt.payload?.numero} · ${evt.payload?.qui?.nom} · ${evt.payload?.ou ? fmtGps(evt.payload.ou.lat, evt.payload.ou.lng, 4) + (evt.payload.ou.adresse ? ' (' + evt.payload.ou.adresse + ')' : '') : 'sans GPS'}`, 6000);
       }
       if (!['cr', 'a_edit'].includes(r) && !this.state.edit[this.route?.id] && !UI._sheet) this.render(true);
     });

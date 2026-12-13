@@ -576,3 +576,16 @@ img{display:block;max-width:100%}
 @media (max-width:380px){:root{--fs:16px}.icard .time{width:74px}.domains{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media print{body{overflow:visible}.bottom-nav,.topbar,.sidebar,.fab{display:none}}
+
+.gtag{display:inline-flex;flex-direction:column;gap:3px;max-width:100%;vertical-align:top}
+.gtag .gt-v{display:block;color:var(--text);line-height:1.35;font-size:.95em}
+.gtag .gt-v .num{color:var(--cyan)}
+.gtag .gt-a{color:var(--text-2)}
+.gtag .gt-acc{color:var(--text-3);font-size:.85em}
+.gtag .gt-h{display:flex;align-items:center;gap:5px;font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--text-3);font-weight:700;flex-wrap:wrap}
+.gtag .gt-h svg{width:12px;height:12px;color:var(--cyan);flex:none}
+.gtag .gt-h b{color:var(--text-2);font-weight:700;letter-spacing:.04em;text-transform:none;font-size:1.08em}
+.gtag .gt-dot{width:7px;height:7px;border-radius:50%;flex:none;margin-left:3px;box-shadow:0 0 6px currentColor}
+.gtag.gt-none .gt-v{color:var(--danger)}
+.gtag.gt-c .gt-v{font-size:.88em}
+.cap .gtag .gt-v .num,.cap .gtag .gt-a{font-size:.9em}

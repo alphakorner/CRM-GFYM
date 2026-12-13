@@ -43,6 +43,25 @@ const D = {
 const initials = (s) => String(s || '?').split(/[\s_]+/).filter(w => /[A-Za-zÀ-ÿ]/.test(w)).slice(0, 2).map(w => (w.match(/[A-Za-zÀ-ÿ]/) || [''])[0]).join('').toUpperCase();
 const fmtGps = (lat, lng, dec = 5) => (lat == null ? '—' : `${lat.toFixed(dec)} ; ${lng.toFixed(dec)}`);
 const fmtGpsShort = (lat, lng) => (lat == null ? '' : `(${lat.toFixed(2).replace('.', ',')} ; ${lng.toFixed(2).replace('.', ',')})`);
+const titleCase = (s) => String(s || '').toLowerCase().replace(/(^|[\s-])\S/g, x => x.toUpperCase());
+function geoAddr(lat, lng) {
+  if (lat == null) return null;
+  let best = null, bd = 400;
+  for (const c of (Store.data?.clients || [])) for (const st of (c.sites || [])) {
+    if (st.lat == null) continue; const d = distM(lat, lng, st.lat, st.lng);
+    if (d < bd) { bd = d; best = st; }
+  }
+  return best ? `${titleCase(best.adresse)}, ${best.cp} ${titleCase(best.ville)}` : null;
+}
+function geoTag(lat, lng, o = {}) {
+  if (lat == null) return `<span class="gtag gt-none"><span class="gt-v">Position indisponible</span></span>`;
+  const u = o.by ? Store.user(o.by) : null;
+  const who = o.who || u?.nom || '';
+  const color = o.color || u?.color || 'var(--cyan)';
+  const addr = o.addr || geoAddr(lat, lng);
+  const dec = o.dec || 4;
+  return `<span class="gtag${o.compact ? ' gt-c' : ''}"><span class="gt-v"><span class="num">${lat.toFixed(dec)} ; ${lng.toFixed(dec)}</span>${addr ? ` <span class="gt-a">(${esc(addr)})</span>` : ''}${o.acc ? ` <span class="gt-acc">±${Math.round(o.acc)} m</span>` : ''}</span><span class="gt-h">${ic('gps')}<span>Géolocalisation</span>${who ? `<i class="gt-dot" style="background:${color};color:${color}"></i><b>${esc(who)}</b>` : ''}</span></span>`;
+}
 const mapsUrl = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 const routeUrl = (addr) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}`;
 function distM(a, b, c, d) { // Haversine

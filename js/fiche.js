@@ -91,7 +91,7 @@ const Fiche = {
       <button class="pj" data-act="pj" data-id="${iv.id}">${ic('clip')}<span>Pièces jointes</span><span class="count">${Fiche.photoCount(iv)}</span></button>
       <div class="kv mt" style="margin-top:10px"><span class="k">Équipe</span><span class="v">${team.map(u => `<div class="who" style="margin:4px 0">${UI.av(u)}<span class="num" style="font-family:var(--mono)">${esc(u.code)}</span></div>`).join('')}</span></div>
       <div class="kv"><span class="k">Historique — Récapitulatif des activités</span>
-        <div class="timeline" style="margin-top:8px">${hist.map(h => `<div class="tl ${tlc(h)}"><time>${D.frhms(new Date(h.t))}</time><b>${esc(h.action)}</b><span>${esc(h.byName)}${h.lat != null ? ` · <span class="num" style="color:var(--cyan)">${fmtGps(h.lat, h.lng, 4)}</span>` : ''}</span></div>`).join('')}</div>
+        <div class="timeline" style="margin-top:8px">${hist.map(h => `<div class="tl ${tlc(h)}"><time>${D.frhms(new Date(h.t))}</time><b>${esc(h.action)}</b><span>${h.lat != null ? geoTag(h.lat, h.lng, { by: h.by, who: h.byName }) : esc(h.byName)}</span></div>`).join('')}</div>
       </div>`;
 
     return `
@@ -115,7 +115,7 @@ const Fiche = {
   crReadonly(iv) {
     const cr = iv.cr; if (!cr) return '<div class="empty">Aucun compte rendu.</div>';
     const ph = (p, i) => { const src = Media.get(p.id); return `<div class="photo filled"><button class="ph" data-act="view-photo" data-id="${p.id}" data-i="${i}" data-iv="${iv.id}">${src ? `<img src="${src}" alt="Photo ${i + 1}">` : ic('camera')}</button>
-      <div class="cap">Photo après intervention ${i + 1}<div class="gps">${ic('pin')}${fmtGpsShort(p.lat, p.lng) || 'sans GPS'}</div></div></div>`; };
+      <div class="cap">Photo après intervention ${i + 1}<div class="gps">${geoTag(p.lat, p.lng, { by: p.by || iv.equipe[0], compact: true, dec: 3 })}</div></div></div>`; };
     const sig = (s, label) => { const src = s ? Media.get(s.id) : null; return `<div class="sig ${src ? 'ok' : ''}"><div class="pv">${src ? `<img src="${src}" alt="${label}">` : '<em>Non signée</em>'}</div>
       <div class="bar"><span>${s ? D.frhms(new Date(s.t)) : '—'}</span>${src ? `<button class="btn btn-ghost btn-sm" data-act="view-sig" data-id="${s.id}" data-l="${esc(label)}">${ic('eye')}Voir</button>` : ''}</div></div>`; };
     return `
@@ -148,9 +148,8 @@ const Fiche = {
         <div class="tbox"><small>Qui — ouvrier ayant clôturé</small><div class="who" style="margin-top:4px">${UI.av(u)}<div><b>${esc(cl.byName)}</b><span class="num" style="color:var(--text-3);font-size:.85em">${esc(cl.byCode)}</span></div></div></div>
         <div class="tbox"><small>Quand — date & heure exactes</small><b class="num">${D.fr(new Date(cl.at))}</b><b class="num" style="font-size:1.4em;color:var(--done)">${D.hms(new Date(cl.at))}</b></div>
         <div class="tbox"><small>Où — position GPS de clôture</small>
-          ${gpsOk ? `<div class="gps">${cl.lat.toFixed(6)}, ${cl.lng.toFixed(6)}</div>
+          ${gpsOk ? `<div style="margin-bottom:4px">${geoTag(cl.lat, cl.lng, { by: cl.by, who: cl.byName, addr: cl.addr, dec: 5 })}</div>
             <div style="color:var(--text-2);font-size:.86em;margin-top:4px">Précision ± ${Math.round(cl.acc)} m · <span class="${distCls}">${fmtDist(cl.dist)} du site</span></div>
-            ${cl.addr ? `<div style="color:var(--text-2);font-size:.86em;margin-top:2px">≈ ${esc(cl.addr)}</div>` : ''}
             <a class="btn btn-ghost btn-sm" style="margin-top:10px" href="${mapsUrl(cl.lat, cl.lng)}" target="_blank" rel="noopener">${ic('pin')}Ouvrir la carte</a>`
           : `<b style="color:var(--danger)">Position non transmise</b><div style="color:var(--text-2);font-size:.86em;margin-top:4px">${esc(cl.gpsMsg || '')}</div>`}
         </div>
@@ -190,6 +189,6 @@ const Fiche = {
   viewPhoto(iv, pid) {
     const p = [...(iv.cr?.photos || []), ...(iv.cr?.photosAvant || []), ...(iv.crDraft?.photos || []), ...(iv.crDraft?.photosAvant || []), ...(iv.pieces || [])].find(x => x.id === pid);
     if (!p) return;
-    UI.viewer(Media.get(pid), `${iv.numero} — Photo`, `${p.t ? D.frhms(new Date(p.t)) : ''}${p.lat != null ? ' · GPS ' + fmtGps(p.lat, p.lng) + (p.acc ? ' (±' + Math.round(p.acc) + ' m)' : '') : ''}`);
+    UI.viewer(Media.get(pid), `${iv.numero} — Photo`, `${p.t ? D.frhms(new Date(p.t)) : ''}${p.lat != null ? ' · GPS ' + fmtGps(p.lat, p.lng) + (geoAddr(p.lat, p.lng) ? ' (' + geoAddr(p.lat, p.lng) + ')' : '') + (p.acc ? ' ±' + Math.round(p.acc) + ' m' : '') : ''}`);
   }
 };

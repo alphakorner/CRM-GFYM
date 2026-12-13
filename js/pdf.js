@@ -69,7 +69,7 @@ const Pdf = {
           if (src) { try { doc.addImage(src, 'JPEG', x, y, pw, phh, undefined, 'FAST'); } catch (e) { } }
           doc.setDrawColor(...LINE); doc.rect(x, y, pw, phh);
           doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(...INK); doc.text(`${lbl} ${i + 1}`, x, y + phh + 4.5);
-          doc.setFont('helvetica', 'normal'); doc.setTextColor(...GREY); doc.text(p.lat != null ? `GPS ${fmtGpsShort(p.lat, p.lng)} · ${D.frhm(new Date(p.t))}` : 'GPS indisponible', x, y + phh + 8.5);
+          doc.setFont('helvetica', 'normal'); doc.setTextColor(...GREY); doc.text(p.lat != null ? `GPS ${fmtGps(p.lat, p.lng, 4)}${geoAddr(p.lat, p.lng) ? ' (' + geoAddr(p.lat, p.lng) + ')' : ''} · ${D.frhm(new Date(p.t))}` : 'GPS indisponible', x, y + phh + 8.5);
           if (col === 1 || i === list.length - 1) y += phh + 13;
         });
       };

@@ -113,7 +113,7 @@ const Ouvrier = {
     const photoSlot = (k, label) => (p, i) => {
       if (p) return `<div class="photo filled"><button class="ph" data-act="view-photo" data-id="${p.id}" data-iv="${iv.id}"><img src="${Media.get(p.id)}" alt="${label} ${i + 1}"></button>
         <button class="del" data-act="ph-del" data-k="${k}" data-id="${p.id}" aria-label="Supprimer la photo">${ic('trash')}</button>
-        <div class="cap">${label} ${i + 1}<div class="gps">${ic('pin')}${p.lat != null ? fmtGpsShort(p.lat, p.lng) : 'GPS indisponible'}</div></div></div>`;
+        <div class="cap">${label} ${i + 1}<div class="gps">${geoTag(p.lat, p.lng, { by: p.by || Session.user.id, compact: true, dec: 3 })}</div></div></div>`;
       return `<label class="photo"><span class="ph empty">${ic('camera')}<span class="add-t">${label} ${i + 1}</span></span>
         <input type="file" accept="image/*" capture="environment" class="sr" data-act="ph-add" data-k="${k}"></label>`;
     };
@@ -209,7 +209,7 @@ const Ouvrier = {
       html: `<div class="view-inner stagger">
         <div class="profile glass">${UI.av(u)}<div><h3>${esc(u.nom)}</h3><code>${esc(u.code)}</code><div style="color:var(--text-2);font-size:.9em;margin-top:2px">${esc(u.metier || '')}${u.vehicule ? ' · ' + esc(u.vehicule) : ''}</div></div></div>
         <div class="glass card" style="padding:4px 0">
-          <div class="srow"><span class="si" style="color:var(--cyan)">${ic('gps')}</span><span class="st"><b>Géolocalisation</b><span><i class="dot ${geoTxt[0]}"></i>${geoTxt[1]}${last ? `<br>Dernière position : <span class="num">${fmtGps(last.lat, last.lng, 4)}</span> (±${Math.round(last.acc)} m)` : ''}</span></span><button class="btn btn-ghost btn-sm" data-act="geo-test">Tester</button></div>
+          <div class="srow"><span class="si" style="color:var(--cyan)">${ic('gps')}</span><span class="st"><b>Géolocalisation</b><span><i class="dot ${geoTxt[0]}"></i>${geoTxt[1]}${last ? `<br>Dernière position :<br>${geoTag(last.lat, last.lng, { by: u.id, acc: last.acc })}` : ''}</span></span><button class="btn btn-ghost btn-sm" data-act="geo-test">Tester</button></div>
           <div class="srow"><span class="si" style="color:${online ? 'var(--done)' : 'var(--run)'}">${ic('wifi')}</span><span class="st"><b>${online ? 'En ligne' : 'Hors ligne'}</b><span>${online ? 'Les clôtures partent immédiatement au siège.' : 'Vos fiches sont gardées sur le téléphone et partiront au retour du réseau.'}</span></span></div>
           <div class="srow"><span class="si" style="color:var(--plan)">${ic('sync')}</span><span class="st"><b>Synchronisation</b><span>${pend ? `${pend} envoi(s) en attente` : 'Tout est transmis au siège'}${Store.data.updatedAt ? ` · ${D.ago(new Date(Store.data.updatedAt))}` : ''}</span></span><button class="btn btn-ghost btn-sm" data-act="sync">Synchroniser</button></div>
           <div class="srow"><span class="si">${ic('text')}</span><span class="st"><b>Grand texte</b><span>Agrandit les textes et les boutons</span></span><button class="switch ${App.prefs.text === 'xl' ? 'on' : ''}" data-act="text-size" aria-label="Grand texte"></button></div>
@@ -332,7 +332,7 @@ Object.assign(App.actions, {
   /* Compte */
   async 'geo-test'() {
     UI.toast('info', 'Recherche de la position…', 'Autorisez la localisation si le navigateur le demande.');
-    try { const g = await Geo.get(); App.state.geoPerm = 'granted'; App.render(true); UI.toast('ok', 'Position trouvée', `${fmtGps(g.lat, g.lng, 5)} (±${Math.round(g.acc)} m)`); }
+    try { const g = await Geo.get(); App.state.geoPerm = 'granted'; App.render(true); UI.toast('ok', 'Position trouvée', `${fmtGps(g.lat, g.lng, 4)}${geoAddr(g.lat, g.lng) ? ' (' + geoAddr(g.lat, g.lng) + ')' : ''} · ±${Math.round(g.acc)} m`); }
     catch (e) { App.state.geoPerm = await Geo.permission(); App.render(true); UI.toast('err', 'Position indisponible', Geo.errText(e), 7000); }
   },
   async sync() { await Sync.flush(); App.render(true); UI.toast('ok', 'Synchronisation terminée', Sync.pending() ? `${Sync.pending()} en attente` : 'Tout est transmis'); },
@@ -363,9 +363,9 @@ document.addEventListener('change', async (e) => {
   UI.toast('info', 'Photo en cours d\'ajout…', 'Récupération de la position GPS');
   const data = await compressImage(f); const id = uid('ph'); await Media.put(id, data);
   let g = null; try { g = await Geo.get({ timeout: 10000, maximumAge: 60000 }); } catch (err) { }
-  iv.crDraft[key].push({ id, lat: g?.lat ?? null, lng: g?.lng ?? null, acc: g?.acc ?? null, t: new Date().toISOString() });
+  iv.crDraft[key].push({ id, lat: g?.lat ?? null, lng: g?.lng ?? null, acc: g?.acc ?? null, by: Session.user.id, t: new Date().toISOString() });
   Store.save(); App.render(true);
-  UI.toast(g ? 'ok' : 'warn', 'Photo ajoutée', g ? `GPS ${fmtGpsShort(g.lat, g.lng)}` : 'Position indisponible pour cette photo');
+  UI.toast(g ? 'ok' : 'warn', 'Photo ajoutée', g ? `GPS ${fmtGps(g.lat, g.lng, 4)}${geoAddr(g.lat, g.lng) ? ' (' + geoAddr(g.lat, g.lng) + ')' : ''}` : 'Position indisponible pour cette photo');
 });
 
 /* ════════════════ Clôture géolocalisée ════════════════ */
@@ -445,7 +445,7 @@ const Closure = {
     App.state.lastClosed = iv.id;
     // Écran de succès
     UI.sheet(`<div class="geo"><svg class="success-check" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50"/><path d="M33 57l15 15 30-32"/></svg>
-      <h3>Intervention clôturée</h3><p class="sub">Transmise au siège le ${D.frhms(now)}${pos ? `<br><span class="num" style="color:var(--cyan)">${fmtGps(pos.lat, pos.lng)}</span>${addr ? '<br>≈ ' + esc(addr) : ''}` : '<br><b style="color:#ffb4b4">Sans position GPS</b>'}</p>
+      <h3>Intervention clôturée</h3><p class="sub">Transmise au siège le ${D.frhms(now)}${pos ? `<br>${geoTag(pos.lat, pos.lng, { by: u.id, addr: addr, acc: pos.acc, dec: 5 })}` : '<br><b style="color:#ffb4b4">Sans position GPS</b>'}</p>
       <div class="ro-banner" style="text-align:left">${ic('lock')}<span>La fiche est maintenant verrouillée (lecture seule).</span></div>
       <button class="btn btn-ghost btn-block" data-r="mail" style="margin-bottom:10px">${ic('send')}Envoyer le rapport au client</button>
       <div class="grid-2"><button class="btn btn-ghost" data-r="pdf">${ic('pdf')}PDF</button><button class="btn btn-primary" data-r="plan">Retour au planning</button></div></div>`, { onClose: () => App.go('#/planning', true) })
